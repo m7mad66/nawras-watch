@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Nawras Watch icon">
+  <!-- Sea-blue rounded square app icon backdrop -->
+  <rect x="0" y="0" width="512" height="512" rx="112" fill="#0B4F6C"/>
+
+  <!-- Centered drone-eye and coastal wave emblem (scaled cleanly for 16px to 512px) -->
+  <g transform="translate(56, 56) scale(3.3333333)">
+    <!-- Drone rotors -->
+    <rect x="12" y="23" width="32" height="7" rx="3.5" fill="#FFFFFF"/>
+    <rect x="76" y="23" width="32" height="7" rx="3.5" fill="#FFFFFF"/>
+    <!-- Rotor stems -->
+    <rect x="25" y="29" width="6" height="12" rx="2" fill="#FFFFFF"/>
+    <rect x="89" y="29" width="6" height="12" rx="2" fill="#FFFFFF"/>
+    <!-- Horizontal airframe arms -->
+    <rect x="22" y="38" width="76" height="7" rx="3.5" fill="#FFFFFF"/>
+    <!-- Eye-shaped central optical sensor fuselage -->
+    <path d="M 37 41.5 C 46 27.5, 74 27.5, 83 41.5 C 74 55.5, 46 55.5, 37 41.5 Z" fill="#FFFFFF"/>
+    <!-- Sensor lens outer ring (cutout in sea blue) -->
+    <circle cx="60" cy="41.5" r="7.4" fill="#0B4F6C"/>
+    <!-- Sensor lens core in sand -->
+    <circle cx="60" cy="41.5" r="4" fill="#E9D8A6"/>
+
+    <!-- Primary calm ocean wave -->
+    <path d="M 14 76 Q 37 60, 60 76 T 106 76" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+    <!-- Secondary Al Dhafra sand shoreline contour -->
+    <path d="M 22 93 Q 41 81, 60 93 T 98 93" fill="none" stroke="#E9D8A6" stroke-width="7.5" stroke-linecap="round"/>
+  </g>
+</svg>

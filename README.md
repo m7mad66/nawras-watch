@@ -1,0 +1,108 @@
+<p align="center"><img src="app/assets/banner.png" alt="Nawras Watch" width="100%"></p>
+
+# Nawras Watch
+
+**An AI drone that watches the coast of Al Dhafra.** A drone photographs the shoreline. Our AI finds litter by type and oil sheens, ranks every site by urgency, and tells clean-up teams where to go first. It then flies again to prove what was cleaned.
+
+Built for the **Tatweer Hackathon 2026, Al Dhafra (Track 2: Community)**.
+
+---
+
+## What it does
+
+| | |
+|---|---|
+| **Finds litter by type** | Plastic, metal, glass, paper, cloth, e-waste and other, plus **oil sheen** on water (8 classes, YOLO11s). |
+| **Ranks by urgency** | Each type has a danger level: oil is always an emergency, metal and e-waste are extra high, plastic and glass high, paper and cloth low. Sites turn red, amber or green. |
+| **Alerts teams** | Oil or a red site sends a Telegram message to the clean-up team straight away. |
+| **Human review** | A reviewer confirms each site (**Send team** or **False alarm**), so a person stays in the loop. |
+| **Proves the clean-up** | Survey 1 (before) vs Survey 2 (after), compared site by site: cleared, still there, or new. |
+| **Notices patterns** | Rule-based insights: hotspot zones, litter that keeps returning, repeated oil, response time. Every line can be traced back to a photo. |
+| **Reports** | A short PDF and a detailed PDF (one page per site) for the municipality. |
+
+## Two sides
+
+- **Website** (`/`) for the team and decision makers. It has three tabs: **Reports** (charts, before/after slider, site gallery), **Live map** (3D satellite map with the drone route) and **Drones & insights** (fleet, recommended actions, pattern noticer). It updates by itself every 3 seconds.
+- **Drone page** (`/#/drone`), protected by a key. In the prototype, a phone plays the drone. It takes a photo at each site and sends it, and the AI result comes back in seconds.
+
+## How it works
+
+```
+phone / drone ──photo──▶  FastAPI server (app/server.py)
+                            ├─ detect.py          YOLO11s, 8 classes
+                            ├─ scoring.py         urgency score + band
+                            ├─ changes.py         before / after compare
+                            ├─ insights.py        actions, patterns, fleet
+                            ├─ alert.py           Telegram alerts
+                            └─ report*.py         PDF reports
+                                  │  JSON (/api/state)
+website (React + TypeScript, web/) ◀┘   MapLibre + Esri imagery, framer-motion
+```
+
+## The AI model (run 3, real results)
+
+These are mAP50 scores on photos the model never saw in training.
+
+| Exam | mAP50 | Precision | Recall |
+|---|---|---|---|
+| Mixed test set | 0.405 | 0.655 | 0.340 |
+| Oil photos | **0.743** | 0.870 | 0.739 |
+| E-waste photos | **0.970** | 0.920 | 0.916 |
+| Beach photos | 0.474 | 0.623 | 0.417 |
+| Crowded mixed litter (TACO) | 0.174 | 0.270 | 0.249 |
+
+Run 1 scored 0.255 on the same mixed test set. Training notebooks are in `notebooks/` (Google Colab, free GPU).
+
+**Known limits:** crowded scenes with lots of small litter are hard, and some colours confuse it (for example, a green bottle called metal). It was trained on public photos, not on real Al Dhafra drone footage yet.
+
+## Honest about the prototype
+
+- In the demo, a **phone plays the drone**. The **GPS points are simulated**: 15 sites along Al Mirfa beach, in `data/flight_log.csv`.
+- Falcon 2 and Falcon 3 on the Drones tab are **planned drones**, marked as simulated.
+- Every other number comes from a real run of the model.
+
+## Run it
+
+You need Python 3.12 and Node.js 20+.
+
+```bash
+# 1. Python packages
+python -m venv .venv
+.venv\Scripts\activate            # Windows  (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt
+
+# 2. Settings: copy the example and fill it in (never commit .env)
+copy .env.example .env            # macOS/Linux: cp .env.example .env
+#   DRONE_KEY=          the key the drone page asks for
+#   TELEGRAM_BOT_TOKEN= and TELEGRAM_CHAT_ID=   optional, for alerts
+
+# 3. Build the website
+cd web && npm install && npm run build && cd ..
+
+# 4. Start
+python -m uvicorn server:app --app-dir app --port 8000
+```
+
+Open <http://localhost:8000> for the website and <http://localhost:8000/#/drone> for the drone page.
+
+The model files are in `models/`. The app uses `best_litter_v3_types.pt` (run 3) and falls back to `best.pt` (run 1).
+
+**Online:** `hosting/` has a Dockerfile for Hugging Face Spaces. Run `python scripts/make_space.py` to collect the files into `hosting/space/`.
+
+## Folders
+
+| Folder | What's inside |
+|---|---|
+| `app/` | Python server, AI detection, scoring, alerts, reports, brand assets |
+| `web/` | The website (React + TypeScript + Vite) |
+| `models/` | Trained YOLO weights |
+| `data/` | Drone route (simulated GPS) |
+| `notebooks/` | Colab training notebooks (runs 1–3) |
+| `hosting/`, `scripts/` | Hugging Face Docker setup |
+| `video/` | Scripts that record the demo footage |
+
+## Credits
+
+- Training data: [TACO](http://tacodataset.org/), AquaTrash, and Roboflow Universe datasets (e-waste, beach litter, oil spill) under their own licences.
+- Satellite imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics).
+- Built with Ultralytics YOLO, FastAPI, React, MapLibre GL and framer-motion.

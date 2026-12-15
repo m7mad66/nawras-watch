@@ -1,0 +1,8 @@
+fastapi
+uvicorn
+python-multipart
+ultralytics==8.4.239
+pillow
+reportlab
+python-dotenv
+requests

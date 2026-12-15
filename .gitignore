@@ -1,0 +1,27 @@
+# secrets: never upload
+.env
+.env.*
+!.env.example
+
+# generated at run time
+outputs/
+hosting/space/
+video/raw/
+data/survey1/
+data/survey2/
+data/sample/
+.ultralytics/
+
+# build output and packages
+web/node_modules/
+web/dist/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.venv/
+
+# personal / AI-assistant notes (kept on the PC only)
+CLAUDE.md
+GEMINI.md
+TASKS.md
+.claude/
