@@ -4,6 +4,8 @@
 
 **An AI drone that watches the coast of Al Dhafra.** A drone photographs the shoreline. Our AI finds litter by type and oil sheens, ranks every site by urgency, and tells clean-up teams where to go first. It then flies again to prove what was cleaned.
 
+**Live demo:** https://nawras-watch.vercel.app (website with a saved snapshot of real AI results)
+
 Built for the **Tatweer Hackathon 2026, Al Dhafra (Track 2: Community)**.
 
 ---
