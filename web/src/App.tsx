@@ -2,7 +2,7 @@ import type React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, BarChart3, Map as MapIcon, Radar, Satellite } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Site, useLiveState } from "./api";
+import { Site, isDemo, useLiveState } from "./api";
 import { Sky } from "./components/ui";
 import DronePage from "./pages/DronePage";
 import Drones from "./pages/Drones";
@@ -81,7 +81,7 @@ function Dashboard() {
             <button className={survey === "survey1" ? "on" : ""} onClick={() => setSurvey("survey1")}>Survey 1</button>
             <button className={survey === "survey2" ? "on" : ""} onClick={() => setSurvey("survey2")}>Survey 2</button>
           </div>
-          <div className="live">{error ? <><AlertTriangle size={14} color="#f59e0b" /> OFFLINE</> : <><span className="dot" /> LIVE</>}</div>
+          <div className="live" title={isDemo() ? "Saved snapshot of real AI results. The live demo runs the AI on our laptop." : ""}>{error ? <><AlertTriangle size={14} color="#f59e0b" /> OFFLINE</> : isDemo() ? <><span className="dot" style={{ background: "#e8b96a" }} /> DEMO SNAPSHOT</> : <><span className="dot" /> LIVE</>}</div>
         </div>
       </nav>
 

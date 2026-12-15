@@ -87,7 +87,9 @@ Open <http://localhost:8000> for the website and <http://localhost:8000/#/drone>
 
 The model files are in `models/`. The app uses `best_litter_v3_types.pt` (run 3) and falls back to `best.pt` (run 1).
 
-**Online:** `hosting/` has a Dockerfile for Hugging Face Spaces. Run `python scripts/make_space.py` to collect the files into `hosting/space/`.
+**Website-only demo (Vercel):** with no AI server, the website shows a saved snapshot of real results from `web/public/demo/` (made by `python scripts/export_demo.py`) and marks itself **DEMO SNAPSHOT**. Reviews are then kept in the browser. On Vercel, set Root Directory to `web`.
+
+**Full app online:** `hosting/` has a Dockerfile for Hugging Face Spaces. Run `python scripts/make_space.py` to collect the files into `hosting/space/`.
 
 ## Folders
 

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="400" viewBox="0 0 1600 400" role="img" aria-label="Nawras Watch — AI coastal survey for Al Dhafra">
+  <!-- Main sea-blue header background -->
+  <rect x="0" y="0" width="1600" height="400" fill="#0B4F6C"/>
+
+  <!-- Subtle architectural flat ocean bands (right & lower field) -->
+  <path d="M 0 330 Q 260 285, 560 325 T 1120 300 T 1600 245 L 1600 400 L 0 400 Z" fill="#FFFFFF" fill-opacity="0.06"/>
+  <path d="M 420 400 C 620 320, 860 315, 1100 265 C 1280 228, 1440 200, 1600 185 L 1600 400 Z" fill="#FFFFFF" fill-opacity="0.08"/>
+
+  <!-- Subtle survey range arcs over the coast (flat vector lines) -->
+  <circle cx="1307" cy="136" r="72" fill="none" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="2" stroke-dasharray="6 8"/>
+  <circle cx="1307" cy="136" r="116" fill="none" stroke="#FFFFFF" stroke-opacity="0.10" stroke-width="2" stroke-dasharray="6 10"/>
+
+  <!-- Calm stylised Al Dhafra coastline (flat sand landmass & white surf line) -->
+  <path d="M 780 400 C 940 355, 1080 332, 1245 292 C 1385 258, 1495 236, 1600 226 L 1600 400 Z" fill="#E9D8A6"/>
+  <!-- Secondary inner dune contour in subtle white tint -->
+  <path d="M 1030 400 C 1185 362, 1345 326, 1600 296 L 1600 400 Z" fill="#FFFFFF" fill-opacity="0.24"/>
+  <!-- Crisp flat shoreline surf ribbon -->
+  <path d="M 760 400 C 926 351, 1072 327, 1241 286 C 1383 252, 1495 230, 1600 220" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round" stroke-opacity="0.88"/>
+  <!-- Calm offshore wave accent -->
+  <path d="M 940 306 C 1045 278, 1140 258, 1248 236" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-opacity="0.28"/>
+
+  <!-- Minimalist survey drone gliding over the right coastline -->
+  <g transform="translate(1254, 104) scale(0.95)">
+    <rect x="10" y="16" width="28" height="6" rx="3" fill="#FFFFFF"/>
+    <rect x="74" y="16" width="28" height="6" rx="3" fill="#FFFFFF"/>
+    <rect x="21" y="21" width="5" height="10" rx="2" fill="#FFFFFF"/>
+    <rect x="86" y="21" width="5" height="10" rx="2" fill="#FFFFFF"/>
+    <rect x="19" y="29" width="74" height="6" rx="3" fill="#FFFFFF"/>
+    <path d="M 35 32 C 43 20, 69 20, 77 32 C 69 44, 43 44, 35 32 Z" fill="#FFFFFF"/>
+    <circle cx="56" cy="32" r="6.2" fill="#0B4F6C"/>
+    <circle cx="56" cy="32" r="3.2" fill="#E9D8A6"/>
+    <!-- Subtle downward survey scan cone lines -->
+    <line x1="48" y1="46" x2="20" y2="124" stroke="#E9D8A6" stroke-width="2" stroke-opacity="0.45" stroke-dasharray="5 6"/>
+    <line x1="64" y1="46" x2="92" y2="124" stroke="#E9D8A6" stroke-width="2" stroke-opacity="0.45" stroke-dasharray="5 6"/>
+  </g>
+
+  <!-- Left side: Nawras Watch logo lockup -->
+  <g transform="translate(88, 114)">
+    <!-- Emblem badge (crisp white-bordered rounded square on sea blue) -->
+    <rect x="0" y="0" width="168" height="168" rx="38" fill="#FFFFFF" fill-opacity="0.10" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="2.5"/>
+    <g transform="translate(18, 18) scale(1.1)">
+      <rect x="12" y="23" width="32" height="7" rx="3.5" fill="#FFFFFF"/>
+      <rect x="76" y="23" width="32" height="7" rx="3.5" fill="#FFFFFF"/>
+      <rect x="25" y="29" width="6" height="12" rx="2" fill="#FFFFFF"/>
+      <rect x="89" y="29" width="6" height="12" rx="2" fill="#FFFFFF"/>
+      <rect x="22" y="38" width="76" height="7" rx="3.5" fill="#FFFFFF"/>
+      <path d="M 37 41.5 C 46 27.5, 74 27.5, 83 41.5 C 74 55.5, 46 55.5, 37 41.5 Z" fill="#FFFFFF"/>
+      <circle cx="60" cy="41.5" r="7.4" fill="#0B4F6C"/>
+      <circle cx="60" cy="41.5" r="4" fill="#E9D8A6"/>
+      <path d="M 14 76 Q 37 60, 60 76 T 106 76" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"/>
+      <path d="M 22 93 Q 41 81, 60 93 T 98 93" fill="none" stroke="#E9D8A6" stroke-width="7.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Brand title & required tagline -->
+    <text x="204" y="84" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="68" font-weight="700" fill="#FFFFFF" letter-spacing="-1">
+      Nawras Watch
+    </text>
+    <rect x="206" y="104" width="72" height="5" rx="2.5" fill="#E9D8A6"/>
+    <text x="206" y="146" font-family="'Inter', 'Segoe UI', system-ui, -apple-system, Helvetica, Arial, sans-serif" font-size="28" font-weight="500" fill="#E9D8A6" letter-spacing="0.2">
+      AI coastal survey for Al Dhafra
+    </text>
+  </g>
+</svg>

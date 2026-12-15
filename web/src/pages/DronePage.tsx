@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Camera, ChevronLeft, ChevronRight, KeyRound, Lock, RotateCcw, Send, Satellite } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { RoutePoint, Site, droneCheck, droneReset, droneUpload, getState } from "../api";
+import { RoutePoint, Site, droneCheck, droneReset, droneUpload, getState, serverOnline } from "../api";
 import { StatusBadge, TypeChips } from "../components/ui";
 
 /** Shrink the phone photo before sending (faster on mobile data). */
@@ -19,6 +19,8 @@ export default function DronePage() {
   const [ok, setOk] = useState(false);
   const [typed, setTyped] = useState("");
   const [bad, setBad] = useState(false);
+  const [online, setOnline] = useState(true);
+  useEffect(() => { serverOnline().then(setOnline); }, []);
   useEffect(() => { if (key) droneCheck(key).then((g) => { setOk(g); if (!g) sessionStorage.removeItem("cw-key"); }); }, [key]);
 
   if (!ok) {
@@ -32,8 +34,9 @@ export default function DronePage() {
           <p className="muted" style={{ fontSize: ".9rem" }}>Only the drone can send photos. Enter the drone key.</p>
           <input type="password" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Drone key" autoComplete="off"
             style={{ width: "100%", padding: "14px 16px", borderRadius: 14, border: "1px solid rgba(233,216,166,.3)", background: "rgba(0,0,0,.3)", color: "#fff", fontSize: "1rem", marginTop: 8 }} />
-          {bad && <p style={{ color: "#fca5a5", fontSize: ".85rem" }}>Wrong key.</p>}
-          <button className="btn gold" style={{ width: "100%", justifyContent: "center", marginTop: 14 }}><KeyRound size={16} /> Connect</button>
+          {bad && online && <p style={{ color: "#fca5a5", fontSize: ".85rem" }}>Wrong key.</p>}
+          {!online && <p style={{ color: "#e8b96a", fontSize: ".85rem", lineHeight: 1.5 }}>This is the demo website. The drone uplink needs the AI server, which runs on our laptop during the live demo. <a href="#/" style={{ color: "#2dd4bf" }}>See the results →</a></p>}
+          <button className="btn gold" disabled={!online} style={{ width: "100%", justifyContent: "center", marginTop: 14, opacity: online ? 1 : .45 }}><KeyRound size={16} /> Connect</button>
         </motion.form>
       </div>
     );

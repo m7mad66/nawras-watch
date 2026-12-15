@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Check, Download, FileText, Flame, Layers, ShieldAlert, Trash2, Truck, Undo2, X } from "lucide-react";
 import { useState } from "react";
-import { State, TYPES, TYPE_COLOR, bandText, hhmm, items, postReview, totals } from "../api";
+import { State, TYPES, TYPE_COLOR, bandText, hhmm, items, postReview, reportUrl, totals } from "../api";
 import { BeforeAfter, Bars, Donut, RouteRadar } from "../components/charts";
 import { CountUp, Reveal, StatusBadge, TypeChips } from "../components/ui";
 
@@ -44,7 +44,7 @@ export default function Reports({ state, survey, reload, openSite }: { state: St
             tells clean-up teams where to go first, then proves what was cleared.
           </motion.p>
           <motion.div style={{ display: "flex", gap: 12, marginTop: 26, flexWrap: "wrap" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
-            <a className="btn gold" href={`/api/report/${survey}?kind=detailed`} target="_blank" style={{ textDecoration: "none", pointerEvents: data.sites.length ? "auto" : "none", opacity: data.sites.length ? 1 : .5 }}>
+            <a className="btn gold" href={reportUrl(survey, "detailed")} target="_blank" style={{ textDecoration: "none", pointerEvents: data.sites.length ? "auto" : "none", opacity: data.sites.length ? 1 : .5 }}>
               <FileText size={17} /> Detailed report (PDF)
             </a>
             <button className="btn" onClick={() => document.getElementById("sites")?.scrollIntoView({ behavior: "smooth" })}><Layers size={17} /> Review sites</button>
@@ -132,7 +132,7 @@ export default function Reports({ state, survey, reload, openSite }: { state: St
               <button className={filter === "all" ? "on" : ""} onClick={() => setFilter("all")}>All ({sites.length})</button>
               <button className={filter === "waiting" ? "on" : ""} onClick={() => setFilter("waiting")}>Waiting ({waiting})</button>
             </div>
-            <a className="btn" href={`/api/report/${survey}?kind=short`} target="_blank" style={{ textDecoration: "none" }}><Download size={16} /> Short PDF</a>
+            <a className="btn" href={reportUrl(survey, "short")} target="_blank" style={{ textDecoration: "none" }}><Download size={16} /> Short PDF</a>
           </div>
         </div>
         {!shown.length && <div className="card muted">{data.sites.length ? "Nothing waiting. 🎉" : "No drone photos yet for this survey. They appear here live."}</div>}

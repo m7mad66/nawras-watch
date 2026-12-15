@@ -40,21 +40,57 @@ export const TYPE_COLOR: Record<LitterType, string> = {
 export const nice = (t: string) => t.replace("_", " ");
 export const bandText: Record<Band, string> = { red: "Clean up now", amber: "Check soon", green: "Low priority" };
 
+// ---- Demo mode: with no AI server (e.g. the Vercel MVP) the site shows a saved snapshot of real results
+// (web/public/demo/state.json, made by scripts/export_demo.py). Reviews are then kept in this browser only.
+let demo = false;
+export const isDemo = () => demo;
+const REVIEWS = "nw-demo-reviews";
+type DemoReviews = Record<string, Record<string, Review>>;
+const localIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };
+const loadReviews = (): DemoReviews => { try { return JSON.parse(localStorage.getItem(REVIEWS) || "{}"); } catch { return {}; } };
+
+async function liveState(): Promise<State | null> {
+  try {
+    const r = await fetch("/api/state", { cache: "no-store" });
+    if (r.ok && (r.headers.get("content-type") || "").includes("json")) return r.json();
+  } catch { /* no server */ }
+  return null;
+}
+
 export async function getState(): Promise<State> {
-  const r = await fetch("/api/state", { cache: "no-store" });
+  if (!demo) { const s = await liveState(); if (s) return s; }
+  const r = await fetch("/demo/state.json", { cache: "no-store" });
   if (!r.ok) throw new Error("server");
-  return r.json();
+  demo = true;
+  const s: State = await r.json();
+  const rev = loadReviews();
+  (["survey1", "survey2"] as const).forEach((k) => s.surveys[k].sites.forEach((site) => {
+    if (site.id in (rev[k] || {})) { const v = rev[k][site.id]; if (v) site.review = v; else delete site.review; }
+  }));
+  return s;
 }
 
 export async function postReview(survey: string, site: string, status: Review["status"] | null) {
+  if (demo) {
+    const rev = loadReviews(); rev[survey] = rev[survey] || {};
+    (rev[survey] as Record<string, Review | null>)[site] = status ? { status, at: localIso() } : null;
+    localStorage.setItem(REVIEWS, JSON.stringify(rev));
+    return { ok: true };
+  }
   const r = await fetch("/api/review", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ survey, site, status }) });
   if (!r.ok) throw new Error("review failed");
   return r.json();
 }
 
+export const reportUrl = (survey: string, kind: "detailed" | "short") =>
+  demo ? `/demo/${kind}_report_${survey}.pdf` : `/api/report/${survey}?kind=${kind}`;
+
+/** true if the AI server is reachable (the drone page needs it). */
+export async function serverOnline() { return (await liveState()) !== null; }
+
 export async function droneCheck(key: string) {
   const f = new FormData(); f.append("key", key);
-  return (await fetch("/api/drone/check", { method: "POST", body: f })).ok;
+  try { return (await fetch("/api/drone/check", { method: "POST", body: f })).ok; } catch { return false; }
 }
 
 export async function droneUpload(key: string, survey: string, site: string, photo: Blob): Promise<Site> {
