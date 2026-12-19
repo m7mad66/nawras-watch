@@ -41,7 +41,7 @@ We built no custom hardware. **A phone plays the drone**: it opens a key-protect
 ## 2. How it works
 
 ```mermaid
-flowchart LR
+flowchart TB
     P["Phone as drone<br/>/#/drone + key"] -->|"photo, site, survey"| S["FastAPI server<br/>server.py"]
     S --> D["detect.py<br/>YOLO11s, 8 classes"]
     D -->|"boxes, types, confidence"| U["scoring.py<br/>urgency score"]
