@@ -6,15 +6,23 @@ Nawras Watch finds litter and oil on the beach from drone photos, decides which 
 
 | See it | Link |
 |---|---|
+| **Try the AI now** (nothing to install) | https://nawras-watch.vercel.app/#/drone |
 | **Demo video** (recorded from the running app) | https://nawras-watch.vercel.app/video/nawras_watch_demo.mp4 |
-| **Website** (saved results, nothing to install) | https://nawras-watch.vercel.app |
-| **Run the AI yourself** | [Technical notes](#3-technical-notes) |
+| **Website** for the reviewer | https://nawras-watch.vercel.app |
+| **Run the full server yourself** | [Technical notes](#3-technical-notes) |
+
+**Two-minute test:**
+
+1. Open https://nawras-watch.vercel.app/#/drone and press **Connect**. The key is already filled in.
+2. Press **Oil**, **Beach litter** or **E-waste**, or take your own photo. Then press **Send to Nawras Watch**. The first photo takes longer, because the browser downloads the AI model (about 50 MB).
+3. Press **See it on the website**. Your site is now on the map, in the numbers and in the to-do list under **Drones & insights**.
+4. Open the site and choose **Send team** or **False alarm**.
 
 ---
 
 ## 1. The system working
 
-We built no custom hardware. **A phone plays the drone**: it opens a key-protected page, takes a photo at each site and sends it to the AI server on a laptop.
+We built no custom hardware. **A phone plays the drone**: it opens a key-protected page, takes a photo at each site and sends it to the AI.
 
 **A photo is sent from the drone page, and the website reacts.** Both windows were recorded at the same moment, with the real model running. The drone page here is a phone-sized browser window, and the photo is an oil picture from our test set.
 
@@ -48,6 +56,8 @@ flowchart LR
     H["Human reviewer"] -->|"Send team / False alarm"| W
     W -->|"/api/review"| J
 ```
+
+**Two ways to run it.** The diagram shows the full version, where a phone and a laptop share one server. The public website has no server, so the same trained model runs inside the visitor's browser ([`web/src/browserAi.ts`](web/src/browserAi.ts)) with the same rules ([`web/src/rules.ts`](web/src/rules.ts)). There, photos and reviews stay on the visitor's device.
 
 **How the data is structured.** Each survey is one `sites.json` file. Each site in it looks like this (shortened):
 
@@ -98,6 +108,11 @@ python scripts/smoke_test.py
 
 It sends sample photos through the model, then checks the emergency rule, the survey comparison, the review and the PDF report.
 
+**Is the browser version the same?** We compared them:
+
+- **Rules:** `python scripts/check_rules.py` runs both versions on 300 random surveys. The answers are identical.
+- **AI:** on the 20 sample photos, the browser finds the same items as the Python server on 15. On the other 5 it differs by one or two items, because browsers resize photos slightly differently. Every oil result matches.
+
 **How good is the model?** We trained YOLO11s on 3,411 photos and tested it on photos it never saw.
 
 | Test photos | Number | mAP50 | Precision | Recall |
@@ -117,6 +132,7 @@ mAP50 runs from 0 to 1, and higher is better. The e-waste score is high partly b
 | Idea | Where to see it |
 |---|---|
 | **Ranked by danger, not by amount.** One oil sheen outranks a beach full of paper, and one battery outranks several paper cups. | [`app/scoring.py`](app/scoring.py) |
+| **The AI can run with no server and no signal to one.** Once the page and model are loaded, photos are analysed on the device itself. | [`web/src/browserAi.ts`](web/src/browserAi.ts) |
 | **Litter and oil in one model.** One photo is checked for seven litter types and oil at the same time. | [`app/detect.py`](app/detect.py), [`notebooks/train_colab_v3.ipynb`](notebooks/train_colab_v3.ipynb) |
 | **From detection to a work order.** Neighbouring dirty sites are grouped into one team trip, and oil stays at the top until a person reviews it. | `actions()` in [`app/insights.py`](app/insights.py) |
 | **Mistakes become training material.** Sites marked as false alarms are listed as photos for the next training run. | `actions()` in [`app/insights.py`](app/insights.py) |
@@ -127,9 +143,10 @@ mAP50 runs from 0 to 1, and higher is better. The e-waste score is high partly b
 | Part | Status |
 |---|---|
 | AI detection, scoring, comparison, action list, PDF reports | **Real.** The code runs on every photo sent. |
-| Drone page to website, updating live | **Real.** Works when the server is running on a computer. |
+| AI on the public website | **Real.** Our trained model runs in your browser on any photo you give it. |
+| Phone to website on another device | **Real, with the server running** on a computer. On the public website, both pages must be open in the same browser. |
 | Model test scores | **Real.** Measured on photos kept out of training. |
-| Public website on Vercel | **Saved results.** There is no AI server behind it. It is marked DEMO SNAPSHOT, and review clicks are saved only in your own browser. |
+| Sites already on the public website | **Saved results** from our model, marked SAMPLE DATA. The PDF there is a saved sample too. |
 | Photos in the demo | **Sample data.** Public test photos, not taken in Al Dhafra. |
 | Survey 1 and Survey 2 in the demo | **Sample data.** They use different photos, so the comparison shows the tool working, not a real clean-up. |
 | GPS positions and drone route | **Simulated.** 15 points traced along Al Mirfa beach on satellite images. |

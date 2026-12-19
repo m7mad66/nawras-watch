@@ -5,7 +5,7 @@
 **An AI drone that watches the coast of Al Dhafra.** A drone photographs the shoreline. Our AI finds litter by type and oil sheens, ranks every site by urgency, and tells clean-up teams where to go first. A second flight then compares each site before and after.
 
 > **Judges: start with [JUDGES.md](JUDGES.md).** It has the proof of the working MVP, the data flow, how to run it, and what is real or simulated.
-**Live demo:** https://nawras-watch.vercel.app (website with a saved snapshot of real AI results)
+**Try it now:** https://nawras-watch.vercel.app/#/drone. Our AI runs inside your browser, with nothing to install.
 
 Built for the **Tatweer Hackathon 2026, Al Dhafra (Track 2: Community)**.
 
@@ -93,7 +93,7 @@ To check everything at once, run `python scripts/smoke_test.py` in a second term
 
 The model files are in `models/`. The app uses `best_litter_v3_types.pt` (run 3) and falls back to `best.pt` (run 1).
 
-**Website-only demo (Vercel):** with no AI server, the website shows a saved snapshot of real results from `web/public/demo/` (made by `python scripts/export_demo.py`) and marks itself **DEMO SNAPSHOT**. Reviews are then kept in the browser. On Vercel, set Root Directory to `web`.
+**Public website (Vercel):** with no server, the website starts with saved sample results from `web/public/demo/` (made by `python scripts/export_demo.py`) and runs the same model in the browser (`web/src/browserAi.ts`). Photos and reviews then stay on that device. On Vercel, set Root Directory to `web`.
 
 **Full app online:** `hosting/` has a Dockerfile for Hugging Face Spaces. Run `python scripts/make_space.py` to collect the files into `hosting/space/`.
 
@@ -115,4 +115,4 @@ The model files are in `models/`. The app uses `best_litter_v3_types.pt` (run 3)
 
 - Training data: [TACO](http://tacodataset.org/), AquaTrash, and the Roboflow Universe sets "E-waste detection model" (TRCProject), "beach4" and "Oil Spill detection" (mon), all CC BY 4.0.
 - Satellite imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics).
-- Built with Ultralytics YOLO, FastAPI, React, MapLibre GL and framer-motion.
+- Built with Ultralytics YOLO, ONNX Runtime Web, FastAPI, React, MapLibre GL and framer-motion.
