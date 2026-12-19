@@ -72,8 +72,11 @@ def actions(route, s1, s2):
     active = s2 if s2["sites"] else s1
     sites = active["sites"]
     order = {p["id"]: i for i, p in enumerate(route)}
-    for s in sites:
-        if s.get("emergency"):
+    # oil stays on the list until a human reviews it, even if Survey 2 has started and hasn't reached that site yet
+    seen = {s["id"] for s in sites}
+    open_oil = sites + ([s for s in s1["sites"] if s["id"] not in seen] if active is s2 else [])
+    for s in open_oil:
+        if s.get("emergency") and "review" not in s:
             alert = s.get("auto_alert", {})
             out.append({"level": "emergency", "title": f"Oil sheen at {s['id']}: send oil containment now",
                         "detail": "Deploy a boom and absorbent pads, keep people out of the water, report to the environment authority. "
@@ -157,16 +160,17 @@ def patterns(route, s1, s2):
         out.append({"icon": "🛢️", "title": "Oil seen once" if len(oil) == 1 else f"Oil seen {len(oil)} times",
                     "detail": "At " + ", ".join(sorted(set(oil))) + ". "
                     + (f"Oil came back at {', '.join(rep)}: that points to a leak or a boat dumping fuel, not a one-off."
-                       if rep else "One sighting so far; if oil returns at the same spot it points to a leak or dumping.")})
+                       if rep else "One sighting per site so far; if oil returns at the same spot it points to a leak or dumping.")})
     if s1["sites"] and s2["sites"]:
         rows = compare(s1["sites"], s2["sites"])
+        both = {s["id"] for s in s1["sites"]} & {s["id"] for s in s2["sites"]}   # only compare sites flown twice
         cleared = [r["id"] for r in rows if r["change"] == "cleared"]
         back = [r["id"] for r in rows if r["change"] == "still there"]
         new = [r["id"] for r in rows if r["change"] == "new"]
-        i1 = sum(sum(s["counts"].values()) for s in s1["sites"])
-        i2 = sum(sum(s["counts"].values()) for s in s2["sites"])
-        out.append({"icon": "📉", "title": f"Clean-up removed {(i1 - i2) / i1:.0%} of items" if i1 else "Clean-up result",
-                    "detail": f"{i1} items before, {i2} after. Cleared: {', '.join(cleared) or 'none'}."})
+        i1 = sum(sum(s["counts"].values()) for s in s1["sites"] if s["id"] in both)
+        i2 = sum(sum(s["counts"].values()) for s in s2["sites"] if s["id"] in both)
+        out.append({"icon": "📉", "title": (f"{abs(i1 - i2) / i1:.0%} {'fewer' if i2 <= i1 else 'more'} items in Survey 2" if i1 else "Survey comparison"),
+                    "detail": f"At the {len(both)} sites flown twice: {i1} items before, {i2} after. Cleared: {', '.join(cleared) or 'none'}."})
         if back:
             out.append({"icon": "🔁", "title": f"Litter keeps returning at {', '.join(back)}",
                         "detail": "Dirty in both surveys. If this repeats, add a bin or a sign there."})
