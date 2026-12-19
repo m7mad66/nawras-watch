@@ -42,17 +42,18 @@ phone / drone ──photo──▶  FastAPI server (app/server.py)
 website (React + TypeScript, web/) ◀┘   MapLibre + Esri imagery, framer-motion
 ```
 
-## The AI model (run 3, real results)
+## The AI model (run 4, real results)
 
 These are mAP50 scores on photos the model never saw in training.
 
 | Exam | mAP50 | Precision | Recall |
 |---|---|---|---|
-| Mixed test set | 0.405 | 0.655 | 0.340 |
-| Oil photos | **0.743** | 0.870 | 0.739 |
-| E-waste photos | **0.970** | 0.920 | 0.916 |
-| Beach photos | 0.474 | 0.623 | 0.417 |
-| Crowded mixed litter (TACO) | 0.174 | 0.270 | 0.249 |
+| Mixed test set | 0.427 | 0.396 | 0.487 |
+| Oil photos | 0.711 | 0.808 | 0.750 |
+| E-waste photos | 0.978 | 0.963 | 0.891 |
+| Beach photos | 0.480 | 0.528 | 0.465 |
+| Crowded mixed litter (TACO) | 0.173 | 0.268 | 0.234 |
+| Drone beach photos | 0.672 | 0.727 | 0.600 |
 
 Run 1 scored 0.255 on the same mixed test set. Training notebooks are in `notebooks/` (Google Colab, free GPU).
 
@@ -91,7 +92,7 @@ Open <http://localhost:8000> for the website and <http://localhost:8000/#/drone>
 
 To check everything at once, run `python scripts/smoke_test.py` in a second terminal while the server is running.
 
-The model files are in `models/`. The app uses `best_litter_v3_types.pt` (run 3) and falls back to `best.pt` (run 1).
+The model files are in `models/`. The app uses `best_litter_v4.pt` (run 4) and falls back to `best.pt` (run 1).
 
 **Public website (Vercel):** with no server, the website starts with saved sample results from `web/public/demo/` (made by `python scripts/export_demo.py`) and runs the same model in the browser (`web/src/browserAi.ts`). Photos and reviews then stay on that device. On Vercel, set Root Directory to `web`.
 
@@ -113,6 +114,6 @@ The model files are in `models/`. The app uses `best_litter_v3_types.pt` (run 3)
 
 ## Credits
 
-- Training data: [TACO](http://tacodataset.org/), AquaTrash, and the Roboflow Universe sets "E-waste detection model" (TRCProject), "beach4" and "Oil Spill detection" (mon), all CC BY 4.0.
+- Training data: [Unified Coastal Waste Dataset](https://zenodo.org/records/20630252), [TACO](http://tacodataset.org/), AquaTrash, and the Roboflow Universe sets "E-waste detection model" (TRCProject), "beach4" and "Oil Spill detection" (mon), all CC BY 4.0.
 - Satellite imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics).
 - Built with Ultralytics YOLO, ONNX Runtime Web, PeerJS, FastAPI, React, MapLibre GL and framer-motion.

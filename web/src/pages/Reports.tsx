@@ -97,7 +97,7 @@ export default function Reports({ state, survey, reload, openSite, connect }: { 
         <Reveal delay={0.16}><div className="card" style={{ height: "100%" }}>
           <div className="eyebrow" style={{ marginBottom: 16 }}>How well the AI was tested</div>
           <Bars rows={state.exams.map((e) => ({ label: e.name, v: e.map50, color: e.map50 > 0.6 ? "#2dd4bf" : e.map50 > 0.3 ? "#e8b96a" : "#f87171" }))} max={1} fmt={(v) => v.toFixed(2)} />
-          <p className="muted" style={{ fontSize: ".75rem", marginTop: 14 }}>mAP50 on photos it never saw in training (run 3). Same 37-photo exam: run 1 scored 0.255.</p>
+          <p className="muted" style={{ fontSize: ".75rem", marginTop: 14 }}>mAP50 on photos it never saw in training (run 4). Same 37-photo exam: run 1 scored 0.255.</p>
         </div></Reveal>
       </div>
 

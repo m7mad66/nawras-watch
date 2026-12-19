@@ -1,4 +1,4 @@
-"""Turn the trained model into the file the website uses (web/public/model/nawras_v3_fp16.onnx).
+"""Turn the trained model into the file the website uses (web/public/model/nawras_v4_fp16.onnx).
 The weights are stored as 16-bit numbers (half the download) and turned back into 32-bit when the model loads.
 Usage: pip install onnx onnxslim onnxruntime   then   python scripts/export_browser_model.py"""
 import shutil
@@ -10,7 +10,7 @@ import onnx
 from onnx import TensorProto, helper, numpy_helper
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "web" / "public" / "model" / "nawras_v3_fp16.onnx"
+OUT = ROOT / "web" / "public" / "model" / "nawras_v4_fp16.onnx"
 
 
 def half_weights(src, dst):
@@ -29,7 +29,7 @@ def half_weights(src, dst):
 if __name__ == "__main__":
     from ultralytics import YOLO
     with tempfile.TemporaryDirectory() as t:
-        pt = Path(t) / "m.pt"; shutil.copy(ROOT / "models" / "best_litter_v3_types.pt", pt)
+        pt = Path(t) / "m.pt"; shutil.copy(ROOT / "models" / "best_litter_v4.pt", pt)
         full = YOLO(str(pt)).export(format="onnx", imgsz=640, opset=17, simplify=True)
         OUT.parent.mkdir(parents=True, exist_ok=True); half_weights(full, OUT)
     print(f"{OUT.name}: {OUT.stat().st_size / 1e6:.1f} MB")

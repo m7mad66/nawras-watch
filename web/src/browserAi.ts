@@ -1,5 +1,5 @@
 // Runs our trained model inside the visitor's browser (ONNX Runtime Web), so the public website needs no AI server.
-// Same model (run 3), same settings as app/detect.py: 640 px, confidence 0.25, overlap (IoU) 0.7.
+// Same model (run 4), same settings as app/detect.py: 640 px, confidence 0.25, overlap (IoU) 0.7.
 import type { InferenceSession } from "onnxruntime-web/wasm";
 import type { Detection, LitterType } from "./api";
 
@@ -9,7 +9,7 @@ const COLOURS: Record<LitterType, string> = {
 };
 const SIZE = 640, CONF = 0.25, IOU = 0.7;
 
-const MODEL = "/model/nawras_v3_fp16.onnx", MODEL_BYTES = 19_100_000;
+const MODEL = "/model/nawras_v4_fp16.onnx", MODEL_BYTES = 19_100_000;
 
 let progress = 0;
 /** 0 to 1: how much of the AI model is downloaded and ready. */

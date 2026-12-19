@@ -48,9 +48,10 @@ def state():
         "actions": insights.actions(route, s1, s2),
         "patterns": insights.patterns(route, s1, s2),
         "rules": {"type_level": TYPE_LEVEL, "level_points": LEVEL_POINTS, "bands": BANDS},
-        "exams": [{"name": "Same 37 photos as run 1", "map50": 0.405}, {"name": "Oil photos", "map50": 0.743},
-                  {"name": "Beach photos", "map50": 0.474}, {"name": "E-waste photos", "map50": 0.970},
-                  {"name": "Mixed litter (TACO)", "map50": 0.174}],
+        "exams": [{"name": "Same 37 photos as run 1", "map50": 0.427}, {"name": "Oil photos", "map50": 0.711},
+                  {"name": "Beach photos", "map50": 0.480}, {"name": "E-waste photos", "map50": 0.978},
+                  {"name": "Mixed litter (TACO)", "map50": 0.173},
+                  {"name": "Drone beach photos", "map50": 0.672}],
     }
 
 

@@ -16,7 +16,7 @@ shutil.copytree(ROOT / "web" / "dist", OUT / "web" / "dist")
 (OUT / "data").mkdir()
 shutil.copy(ROOT / "data" / "flight_log.csv", OUT / "data")
 (OUT / "models").mkdir()
-for m in ["best_litter_v3_types.pt", "best.pt"]:
+for m in ["best_litter_v4.pt", "best_litter_v3_types.pt", "best.pt"]:
     if (ROOT / "models" / m).is_file():
         shutil.copy(ROOT / "models" / m, OUT / "models" / m)
         break

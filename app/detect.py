@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 MODEL_CHOICES = [  # first one that exists wins
+    "models/best_litter_v4.pt",         # run 4: blend of run 3 and drone beach training
     "models/best_litter_v3_types.pt",   # run 3: 7 types + oil sheen
     "models/best.pt",                   # run 1: glass, metal, paper, plastic
 ]

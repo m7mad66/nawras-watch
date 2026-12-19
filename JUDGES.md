@@ -119,21 +119,26 @@ It sends sample photos through the model, then checks the emergency rule, the su
 **Is the browser version the same?** We compared them:
 
 - **Rules:** `python scripts/check_rules.py` runs both versions on 300 random surveys. The answers are identical.
-- **AI:** on the 20 sample photos, the browser finds the same items as the Python server on 15. On the other 5 it differs by one or two items, because browsers resize photos slightly differently. Every oil result matches.
+- **AI:** we ran the browser's model file on the 20 sample photos, following the same steps as the browser. It finds the same items as the Python server on 17. On the other 3 it differs by one or two items, because photos are resized slightly differently. Every oil result matches.
 
 **Does the phone link really work?** `node scripts/check_phone_link.mjs` tests the public website with two separate browsers, one as the computer and one as the phone. It links them, sends a photo with real GPS, cuts the phone's internet, takes another photo, and checks that it arrives once the signal returns. Our team also linked a real phone by QR code on 19 December 2026, and it worked. It needs Google Chrome on Windows, or the `CHROME` variable set to Chrome's location.
 
-**How good is the model?** We trained YOLO11s on 3,411 photos and tested it on photos it never saw.
+**How good is the model?** We trained YOLO11s on about 7,400 photos and photo crops, including drone photos of real beaches, and tested it on photos it never saw.
 
 | Test photos | Number | mAP50 | Precision | Recall |
 |---|---|---|---|---|
-| Oil on water | 75 | **0.743** | 0.870 | 0.739 |
-| E-waste | 81 | **0.970** | 0.920 | 0.916 |
-| Beach litter | 75 | 0.474 | 0.623 | 0.417 |
-| Same test as our first model | 37 | 0.405 (first model: 0.255) | 0.655 | 0.340 |
-| Crowded mixed litter (TACO) | 116 | 0.174 | 0.270 | 0.249 |
+| Oil on water | 75 | 0.711 | 0.808 | 0.750 |
+| E-waste | 81 | 0.978 | 0.963 | 0.891 |
+| Beach litter | 75 | 0.480 | 0.528 | 0.465 |
+| Same test as our first model | 37 | 0.427 (first model: 0.255) | 0.396 | 0.487 |
+| Crowded mixed litter (TACO) | 116 | 0.173 | 0.268 | 0.234 |
+| Drone photos of beaches, whole and zoomed in | 332 | 0.672 | 0.727 | 0.600 |
 
-mAP50 runs from 0 to 1, and higher is better. The e-waste score is high partly because those photos are simple, often one item on a plain background.
+mAP50 runs from 0 to 1, and higher is better.
+
+**Updated at 23:50 on 19 December.** We added drone photos of beaches to the training. The score on drone photos rose from 0.23 to 0.67. Training on those photos alone made the model forget some oil, so we use a blend of the two models (40% previous, 60% new weights). With the blend, the oil alarm still fires on 74 of 75 oil test photos, the same as before. Our form text has the previous model's scores: oil 0.74, e-waste 0.97, beach 0.47, crowded litter 0.17.
+
+ The e-waste score is high partly because those photos are simple, often one item on a plain background.
 
 **Where it fails:** it misses many small items in crowded scenes. In our own checks it also called a green bottle "metal" and a rocky island "oil". That is why a person reviews every site.
 
@@ -148,7 +153,7 @@ mAP50 runs from 0 to 1, and higher is better. The e-waste score is high partly b
 | **Arabic for the people who do the work.** The sentences the system writes, such as the to-do list and the report, are in Arabic too. | [`web/src/i18n.ts`](web/src/i18n.ts) |
 | **From detection to a work order.** Neighbouring dirty sites are grouped into one team trip, and oil stays at the top until a person reviews it. | `actions()` in [`app/insights.py`](app/insights.py) |
 | **Mistakes become training material.** Sites marked as false alarms are listed as photos for the next training run. | `actions()` in [`app/insights.py`](app/insights.py) |
-| **A five-source dataset with fair tests.** We mapped five public datasets to one set of types, removed duplicates between TACO and AquaTrash, and kept pieces of the same Roboflow photo out of both training and testing. | [`scripts/dataset/`](scripts/dataset) |
+| **A six-source dataset with fair tests.** We mapped six public datasets to one set of types, removed duplicates between TACO and AquaTrash, and kept pieces of the same Roboflow photo out of both training and testing. | [`scripts/dataset/`](scripts/dataset) |
 
 ## 5. What is real and what is simulated
 

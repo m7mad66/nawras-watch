@@ -33,10 +33,10 @@ BAND_TEXT = {"red": "CLEAN UP NOW", "amber": "CHECK SOON", "green": "LOW PRIORIT
 LEVEL_TEXT = {"emergency": "EMERGENCY", "extra_high": "extra high", "high": "high", "medium": "medium", "low": "low"}
 REVIEW_TEXT = {"team_sent": "Clean-up team sent", "false_alarm": "Marked as false alarm"}
 TYPES = ["plastic", "metal", "glass", "paper", "cloth", "e_waste", "other", "oil_sheen"]
-# Real results of training run 3 (Colab, 15 Dec 2026), photos never seen in training.
-RUN3_EXAMS = [("Same 37 photos as run 1", 0.405, 0.655, 0.340), ("Oil photos", 0.743, 0.870, 0.739),
-              ("Beach photos", 0.474, 0.623, 0.417), ("E-waste photos", 0.970, 0.920, 0.916),
-              ("Mixed litter (TACO)", 0.174, 0.270, 0.249)]
+# Real results of training run 4 (Colab, 19 Dec 2026), photos never seen in training.
+EXAMS = [("Same 37 photos as run 1", 0.427, 0.396, 0.487), ("Oil photos", 0.711, 0.808, 0.750),
+              ("Beach photos", 0.480, 0.528, 0.465), ("E-waste photos", 0.978, 0.963, 0.891),
+              ("Mixed litter (TACO)", 0.173, 0.268, 0.234), ("Drone beach photos", 0.672, 0.727, 0.600)]
 
 ss = getSampleStyleSheet()
 H1 = ParagraphStyle("h1", parent=ss["Title"], textColor=SEA, fontSize=22, spaceAfter=4)
@@ -235,14 +235,14 @@ def make_detailed_report(sites_json_path, out_pdf_path) -> str:
     # method and limits
     story.append(PageBreak())
     story.append(Paragraph("How the AI was tested, and its limits", H1))
-    story.append(Paragraph("The detector (YOLO11s, training run 3) learned 7 litter types plus oil sheen from about 3,400 real photos "
+    story.append(Paragraph("The detector (YOLO11s, training run 4) learned 7 litter types plus oil sheen from about 7,400 photos and photo crops "
                            "(AquaTrash, TACO, and three Roboflow Universe sets: e-waste, beach litter, oil spills; all CC BY 4.0). "
                            "It was then tested on photos it never saw:", BODY))
-    rows = [["Exam", "mAP50 (overall score)", "Precision", "Recall"]] + [[a, f"{b:.3f}", f"{c:.3f}", f"{d:.3f}"] for a, b, c, d in RUN3_EXAMS]
+    rows = [["Exam", "mAP50 (overall score)", "Precision", "Recall"]] + [[a, f"{b:.3f}", f"{c:.3f}", f"{d:.3f}"] for a, b, c, d in EXAMS]
     story.append(table(rows, [65 * mm, 45 * mm, 35 * mm, 35 * mm]))
     story.append(Paragraph("Precision: when the AI says it found something, how often it is right. Recall: of everything there, how much it found.", SMALL))
     story.append(Paragraph("Known limits", H2))
-    for line in ["Crowded scenes with many small items: most items are missed (mixed litter score 0.174).",
+    for line in ["Crowded scenes with many small items: most items are missed (mixed litter score 0.173).",
                  "Large oil spills: the box often covers only part of the spill; the alert still fires.",
                  "Occasional false alarms (for example a dark rocky island marked as oil). Reviewers mark these as false alarms.",
                  "A phone plays the drone. GPS points are simulated unless a site says otherwise. A real drone flight was not tested."]:

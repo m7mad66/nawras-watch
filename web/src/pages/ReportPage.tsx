@@ -58,7 +58,7 @@ export default function ReportPage() {
         </div>
       ))}
       <h2>How to read this report</h2>
-      <p>The AI (YOLO11s, trained on 3,411 public photos) marks items it is at least 25% sure about. It can miss small items in crowded scenes, so a person checks each site. {real ? `${real} of ${sites.length} sites have real GPS; the others use simulated points.` : "The GPS points are simulated."}
+      <p>The AI (YOLO11s, trained on about 7,400 public photos and crops) marks items it is at least 25% sure about. It can miss small items in crowded scenes, so a person checks each site. {real ? `${real} of ${sites.length} sites have real GPS; the others use simulated points.` : "The GPS points are simulated."}
         {isDemo() && " Sites that you did not photograph yourself are sample results from public test photos."}</p>
     </div>
   );
