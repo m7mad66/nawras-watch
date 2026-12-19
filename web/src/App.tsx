@@ -115,7 +115,7 @@ function Dashboard() {
         </AnimatePresence>
       </div>
       <footer className="wrap muted mono" style={{ fontSize: ".7rem", letterSpacing: ".1em", padding: "40px 28px 30px", opacity: .7 }}>
-        PROTOTYPE · A PHONE ACTS AS THE DRONE · GPS POINTS SIMULATED ALONG AL MIRFA BEACH · AI MODEL {state?.model ?? ""}
+        PROTOTYPE · A PHONE ACTS AS THE DRONE · {isDemo() ? "PUBLIC TEST PHOTOS, NOT TAKEN AT AL MIRFA · " : ""}GPS POINTS SIMULATED ALONG AL MIRFA BEACH · AI MODEL {state?.model ?? ""}
       </footer>
     </>
   );

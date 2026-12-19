@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { Check, Download, FileText, Flame, Layers, ShieldAlert, Trash2, Truck, Undo2, X } from "lucide-react";
 import { useState } from "react";
-import { State, TYPES, TYPE_COLOR, bandText, hhmm, items, postReview, reportUrl, totals } from "../api";
+import { State, TYPES, TYPE_COLOR, bandText, hhmm, isDemo, items, postReview, reportUrl, totals } from "../api";
 import { BeforeAfter, Bars, Donut, RouteRadar } from "../components/charts";
 import { CountUp, Reveal, StatusBadge, TypeChips } from "../components/ui";
 
@@ -19,7 +19,9 @@ export default function Reports({ state, survey, reload, openSite }: { state: St
   const both = s1.filter((a) => s2.some((b) => b.id === a.id)).map((a) => a.id);
   const [baSite, setBaSite] = useState<string | null>(null);
   const ba = baSite ?? both[0];
-  const i1 = s1.reduce((a, s) => a + items(s), 0), i2 = s2.reduce((a, s) => a + items(s), 0);
+  // compare only the sites flown in both surveys, otherwise a shorter Survey 2 looks like a clean-up
+  const sumBoth = (l: typeof s1) => l.filter((s) => both.includes(s.id)).reduce((a, s) => a + items(s), 0);
+  const i1 = sumBoth(s1), i2 = sumBoth(s2);
 
   const review = async (id: string, status: "team_sent" | "false_alarm" | null) => {
     setBusy(id); try { await postReview(survey, id, status); await reload(); } finally { setBusy(null); }
@@ -100,14 +102,15 @@ export default function Reports({ state, survey, reload, openSite }: { state: St
       {/* BEFORE / AFTER */}
       <section className="section">
         <div className="section-head">
-          <div><div className="eyebrow">Proof of clean-up</div><h2 className="h2" style={{ marginTop: 10 }}>Before and after</h2></div>
+          <div><div className="eyebrow">Survey comparison</div><h2 className="h2" style={{ marginTop: 10 }}>Before and after</h2></div>
           {both.length > 0 && <div className="seg">{both.map((id) => <button key={id} className={ba === id ? "on" : ""} onClick={() => setBaSite(id)}>{id}</button>)}</div>}
         </div>
         {both.length && ba ? (
           <div className="grid" style={{ gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)", gap: 18 }}>
             <BeforeAfter before={"/" + s1.find((s) => s.id === ba)!.annotated_image} after={"/" + s2.find((s) => s.id === ba)!.annotated_image} />
             <div className="card glow">
-              <div className="kpi"><div className="v grad-teal"><CountUp to={i1 ? Math.round(((i1 - i2) / i1) * 100) : 0} suffix="%" /></div><div className="l">less litter overall · {i1} → {i2} items</div></div>
+              <div className="kpi"><div className={`v ${i2 <= i1 ? "grad-teal" : "grad-gold"}`}><CountUp to={i1 ? Math.round((Math.abs(i1 - i2) / i1) * 100) : 0} suffix="%" /></div><div className="l">{i2 <= i1 ? "fewer" : "more"} items at the {both.length} sites flown twice · {i1} → {i2}</div></div>
+              {isDemo() && <p className="muted" style={{ fontSize: ".78rem", margin: "12px 0 0" }}>Sample data: both surveys use different public test photos, so this shows the comparison tool, not a real clean-up.</p>}
               <div style={{ marginTop: 22, display: "grid", gap: 10 }}>
                 {state.compare.map((r) => (
                   <div key={r.id} style={{ display: "flex", justifyContent: "space-between", padding: "8px 12px", borderRadius: 12, background: "rgba(255,255,255,.03)" }}>
