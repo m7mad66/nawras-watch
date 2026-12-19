@@ -2,6 +2,7 @@
 import { Printer } from "lucide-react";
 import { LitterType, Site, bandText, hhmm, imgSrc, isDemo, items, nice, totals, useLiveState } from "../api";
 import { levelText } from "../components/ui";
+import { isArabic } from "../i18n";
 
 const tag = (s: Site) => (s.emergency ? "EMERGENCY: OIL" : bandText[s.band]);
 const color = (s: Site) => (s.emergency ? "#991b1b" : s.band === "red" ? "#dc2626" : s.band === "amber" ? "#b45309" : "#15803d");
@@ -21,7 +22,7 @@ export default function ReportPage() {
         body { background: #e5e9ed !important; }
         .report { background: #fff; color: #16202b; max-width: 820px; margin: 24px auto; padding: 36px 40px; font: 14px/1.5 Inter, system-ui, sans-serif; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
         .report h1, .report h2 { font-family: Sora, Inter, sans-serif; margin: 0; } .report h2 { font-size: 18px; margin: 28px 0 10px; color: #0b4f6c; }
-        .report table { width: 100%; border-collapse: collapse; font-size: 13px; } .report th { text-align: left; background: #0b4f6c; color: #fff; padding: 7px 9px; }
+        .report table { width: 100%; border-collapse: collapse; font-size: 13px; } .report th { text-align: start; background: #0b4f6c; color: #fff; padding: 7px 9px; }
         .report td { padding: 7px 9px; border-bottom: 1px solid #dde3e8; vertical-align: top; } .report tr { break-inside: avoid; }
         .report .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 18px; } .report .kpis div { background: #f3f6f8; border-radius: 10px; padding: 12px; } .report .kpis b { display: block; font: 800 26px Sora, sans-serif; }
         .report .site { display: grid; grid-template-columns: 300px 1fr; gap: 18px; padding: 16px 0; border-bottom: 1px solid #dde3e8; break-inside: avoid; } .report .site img { width: 300px; height: 210px; object-fit: contain; background: #f3f6f8; border-radius: 8px; }
@@ -31,7 +32,7 @@ export default function ReportPage() {
       <div className="bar"><a href="#/">Back to the website</a><button onClick={() => window.print()}><Printer size={16} /> Print or save as PDF</button></div>
       <div style={{ display: "flex", gap: 14, alignItems: "center", marginTop: 8 }}>
         <img src="/brand/icon.png" width={52} height={52} alt="" style={{ borderRadius: 12 }} />
-        <div><h1 style={{ fontSize: 24 }}>Coastal survey report: {survey === "survey1" ? "Survey 1" : "Survey 2"}</h1><div>Nawras Watch · made {new Date().toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</div></div>
+        <div><h1 style={{ fontSize: 24 }}>Coastal survey report: {survey === "survey1" ? "Survey 1" : "Survey 2"}</h1><div>Nawras Watch · made {new Date().toLocaleString(isArabic() ? "ar-AE-u-nu-latn" : "en-GB", { dateStyle: "medium", timeStyle: "short" })}</div></div>
       </div>
       <div className="kpis">{kpi.map(([l, n]) => <div key={l}><b>{n}</b>{l}</div>)}</div>
 
@@ -49,8 +50,8 @@ export default function ReportPage() {
           <div>
             <b style={{ fontSize: 18 }}>{s.id}</b> <b style={{ color: color(s) }}>{tag(s)}</b>
             <div>Found: {found(s)}{s.emergency ? "" : ` (score ${s.score})`}</div>
-            <div>Position: {s.lat.toFixed(5)}, {s.lon.toFixed(5)} ({s.gps ? `real GPS from the ${s.gps}` : "simulated"})</div>
-            <div>Photo: {s.photo_time?.replace("T", " ")}</div>
+            <div>Position: {"\u2066"}{s.lat.toFixed(5)}, {s.lon.toFixed(5)}{"\u2069"} ({s.gps ? `real GPS from the ${s.gps}` : "simulated"})</div>
+            <div>Photo: {"\u2066"}{s.photo_time?.replace("T", " ")}{"\u2069"}</div>
             {s.detections.length > 0 && <div>Confidence: {s.detections.map((d) => `${nice(d.type)} ${Math.round(d.conf * 100)}%`).slice(0, 12).join(", ")}{s.detections.length > 12 ? "…" : ""}</div>}
             <div>Decision: <b>{decision(s)}</b></div>
           </div>

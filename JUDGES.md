@@ -18,6 +18,8 @@ Nawras Watch finds litter and oil on the beach from drone photos, decides which 
 3. Press **See it on the website**. Your site is now on the map, in the numbers and in the to-do list under **Drones & insights**.
 4. Open the site and choose **Send team** or **False alarm**. Then open **Survey report** to see it in a report you can print or save as a PDF.
 
+**In Arabic:** press **العربية** at the top. Every page, the to-do list and the report switch to Arabic, right to left.
+
 **With a real phone:** open https://nawras-watch.vercel.app on a computer, press **Connect a phone** and scan the QR code. Photos you take on the phone appear on the computer by themselves.
 
 ---
@@ -143,6 +145,7 @@ mAP50 runs from 0 to 1, and higher is better. The e-waste score is high partly b
 | **Works on a beach with no signal.** After one visit, the page and the AI are saved on the phone. Photos are analysed there and delivered when the signal returns. | [`web/public/sw.js`](web/public/sw.js), [`web/src/link.ts`](web/src/link.ts) |
 | **The AI runs on the phone, not on a server.** | [`web/src/browserAi.ts`](web/src/browserAi.ts), [`scripts/export_browser_model.py`](scripts/export_browser_model.py) |
 | **Litter and oil in one model.** One photo is checked for seven litter types and oil at the same time. | [`app/detect.py`](app/detect.py), [`notebooks/train_colab_v3.ipynb`](notebooks/train_colab_v3.ipynb) |
+| **Arabic for the people who do the work.** The sentences the system writes, such as the to-do list and the report, are in Arabic too. | [`web/src/i18n.ts`](web/src/i18n.ts) |
 | **From detection to a work order.** Neighbouring dirty sites are grouped into one team trip, and oil stays at the top until a person reviews it. | `actions()` in [`app/insights.py`](app/insights.py) |
 | **Mistakes become training material.** Sites marked as false alarms are listed as photos for the next training run. | `actions()` in [`app/insights.py`](app/insights.py) |
 | **A five-source dataset with fair tests.** We mapped five public datasets to one set of types, removed duplicates between TACO and AquaTrash, and kept pieces of the same Roboflow photo out of both training and testing. | [`scripts/dataset/`](scripts/dataset) |

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { Site, isDemo, useLiveState } from "./api";
 import LinkPhone from "./components/LinkPhone";
 import { Sky } from "./components/ui";
+import { isArabic, toggleLanguage } from "./i18n";
 import { useLink } from "./link";
 import DronePage from "./pages/DronePage";
 import Drones from "./pages/Drones";
@@ -84,6 +85,7 @@ function Dashboard() {
           ))}
         </div>
         <div className="nav-right">
+          <button className="lang" lang={isArabic() ? "en" : "ar"} onClick={toggleLanguage}>{isArabic() ? "English" : "العربية"}</button>
           <div className="seg">
             <button className={survey === "survey1" ? "on" : ""} onClick={() => setSurvey("survey1")}>Survey 1</button>
             <button className={survey === "survey2" ? "on" : ""} onClick={() => setSurvey("survey2")}>Survey 2</button>

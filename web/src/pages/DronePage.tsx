@@ -2,6 +2,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Camera, CloudOff, MapPin, Smartphone, ChevronLeft, ChevronRight, KeyRound, Lock, RotateCcw, Send, Satellite } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { DEMO_KEY, RoutePoint, Site, droneCheck, droneReset, droneUpload, getState, imgSrc, isDemo, serverOnline } from "../api";
+import { isArabic, toggleLanguage, tr } from "../i18n";
 import { Gps, gpsFromPhone, gpsFromPhoto } from "../gps";
 import { joinLink, linkTarget, queueForLink, useLink } from "../link";
 import { saveForOffline } from "../offline";
@@ -120,6 +121,7 @@ function Uplink({ droneKey }: { droneKey: string }) {
             : link.status === "linked" ? <><Smartphone size={13} /> LINKED TO THE WEBSITE</>
             : <span style={{ color: "#e8b96a" }}>{link.status === "connecting" ? "LINKING TO THE WEBSITE…" : `NO LINK${link.pending ? `: ${link.pending} PHOTO${link.pending > 1 ? "S" : ""} WAITING` : ""}`}</span>}</div>
         </div>
+        <button className="lang" lang={isArabic() ? "en" : "ar"} onClick={toggleLanguage}>{isArabic() ? "English" : "العربية"}</button>
       </header>
 
       <div className="seg" style={{ marginTop: 18, width: "100%" }}>
@@ -146,7 +148,7 @@ function Uplink({ droneKey }: { droneKey: string }) {
           <div style={{ flex: 1, textAlign: "center" }}>
             <div style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "1.6rem" }}>{site.id}</div>
             <div className="muted" style={{ fontSize: ".78rem" }}>{site.spot}</div>
-            <div className="mono muted" style={{ fontSize: ".66rem" }}>{(done[site.id]?.gps ? done[site.id] : site).lat.toFixed(5)}, {(done[site.id]?.gps ? done[site.id] : site).lon.toFixed(5)} · {done[site.id]?.gps ? "REAL" : "SIMULATED"} GPS {done[site.id] ? "· ✓ SENT" : ""}</div>
+            <div className="mono muted" style={{ fontSize: ".66rem" }}>{"\u2066"}{(done[site.id]?.gps ? done[site.id] : site).lat.toFixed(5)}, {(done[site.id]?.gps ? done[site.id] : site).lon.toFixed(5)}{"\u2069"} · {done[site.id]?.gps ? "REAL" : "SIMULATED"} GPS {done[site.id] ? "· ✓ SENT" : ""}</div>
           </div>
           <button className="btn" style={{ padding: 10 }} onClick={() => { setIdx((idx + 1) % route.length); setResult(null); }}><ChevronRight size={18} /></button>
         </div>
@@ -224,7 +226,7 @@ function Uplink({ droneKey }: { droneKey: string }) {
       <details style={{ marginTop: 40 }} className="muted">
         <summary style={{ cursor: "pointer", fontSize: ".8rem" }}>Mission settings</summary>
         <button className="btn danger" style={{ marginTop: 12 }} onClick={async () => {
-          if (confirm(`Delete all photos of ${survey === "survey1" ? "Survey 1" : "Survey 2"}?`)) { await droneReset(droneKey, survey); setResult(null); refresh(survey); }
+          if (confirm(((q) => (isArabic() ? tr(q) : q))(`Delete all photos of ${survey === "survey1" ? "Survey 1" : "Survey 2"}?`))) { await droneReset(droneKey, survey); setResult(null); refresh(survey); }
         }}><RotateCcw size={15} /> Restart this survey</button>
       </details>
     </div>

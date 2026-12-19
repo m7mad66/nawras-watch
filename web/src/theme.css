@@ -145,3 +145,12 @@ button { font-family: inherit; cursor: pointer; }
 .drone-marker div { width: 26px; height: 26px; border-radius: 50%; background: #061018; border: 2px solid var(--teal); display: grid; place-items: center; box-shadow: 0 0 18px rgba(45, 212, 191, .8); }
 
 ::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: #1c3446; border-radius: 10px; }
+
+/* Arabic: joined letters must not be spaced apart; maps, charts and sliders keep their left-to-right geometry */
+html[lang="ar"] { --display: "IBM Plex Sans Arabic", "Sora", sans-serif; --body: "IBM Plex Sans Arabic", "Inter", sans-serif; --mono: "IBM Plex Sans Arabic", ui-monospace, monospace; }
+html[lang="ar"] * { letter-spacing: 0 !important; }
+html[lang="ar"] .h-hero { line-height: 1.22; }
+html[lang="ar"] .maplibregl-map, html[lang="ar"] svg, html[lang="ar"] .ltr { direction: ltr; }
+html[lang="ar"] .report, html[lang="ar"] .report h1, html[lang="ar"] .report h2, html[lang="ar"] .report button, html[lang="ar"] .report a { font-family: "IBM Plex Sans Arabic", sans-serif !important; }
+.lang { border: 1px solid var(--line); background: rgba(255, 255, 255, .04); color: var(--ink); padding: 8px 12px; border-radius: 12px; font: 600 .82rem "IBM Plex Sans Arabic", Inter, sans-serif; cursor: pointer; }
+html[lang="ar"] .lucide-chevron-left, html[lang="ar"] .lucide-chevron-right { transform: scaleX(-1); }

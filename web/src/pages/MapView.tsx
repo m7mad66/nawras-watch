@@ -143,7 +143,7 @@ export default function MapView({ state, survey, reload, focus, setFocus }: {
               <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "10px 0" }}>
                 <h2 className="h2" style={{ margin: 0 }}>{selPoint.id}</h2><StatusBadge site={sel} />
               </div>
-              <p className="mono muted" style={{ fontSize: ".75rem" }}><Navigation size={11} /> {(sel ?? selPoint).lat.toFixed(5)}, {(sel ?? selPoint).lon.toFixed(5)} {sel?.gps ? `(real GPS from the ${sel.gps})` : "(simulated)"}</p>
+              <p className="mono muted" style={{ fontSize: ".75rem" }}><Navigation size={11} /> {"\u2066"}{(sel ?? selPoint).lat.toFixed(5)}, {(sel ?? selPoint).lon.toFixed(5)}{"\u2069"} {sel?.gps ? `(real GPS from the ${sel.gps})` : "(simulated)"}</p>
               {sel ? (
                 <>
                   <p style={{ margin: "6px 0" }}>Score <b>{sel.score}</b> · {sel.reason}</p>

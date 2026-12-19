@@ -108,7 +108,7 @@ export function BeforeAfter({ before, after }: { before: string; after: string }
     setX(Math.min(100, Math.max(0, ((clientX - r.left) / r.width) * 100)));
   };
   return (
-    <div ref={box} style={{ position: "relative", borderRadius: 18, overflow: "hidden", aspectRatio: "4/3", cursor: "ew-resize", userSelect: "none", touchAction: "none", background: "#000" }}
+    <div ref={box} className="ltr" style={{ position: "relative", borderRadius: 18, overflow: "hidden", aspectRatio: "4/3", cursor: "ew-resize", userSelect: "none", touchAction: "none", background: "#000" }}
       onPointerMove={(e) => e.buttons && move(e.clientX)} onPointerDown={(e) => move(e.clientX)}>
       <img src={after} style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} draggable={false} />
       <div style={{ position: "absolute", inset: 0, clipPath: `inset(0 ${100 - x}% 0 0)` }}>
