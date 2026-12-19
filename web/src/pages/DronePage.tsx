@@ -22,7 +22,9 @@ export default function DronePage() {
   const [typed, setTyped] = useState("");
   const [bad, setBad] = useState(false);
   const [online, setOnline] = useState(true);
-  useEffect(() => { serverOnline().then((on) => { setOnline(on); if (!on) setTyped((t) => t || DEMO_KEY); }); }, []);
+  useEffect(() => { serverOnline().then((on) => { setOnline(on);
+    if (!on) { setTyped((t) => t || DEMO_KEY); import("../browserAi").then((m) => m.loadModel()).catch(() => {}); }   // start loading the AI early
+  }); }, []);
   useEffect(() => { if (key) droneCheck(key).then((g) => { setOk(g); if (!g) sessionStorage.removeItem("cw-key"); }); }, [key]);
 
   if (!ok) {
@@ -57,6 +59,12 @@ function Uplink({ droneKey }: { droneKey: string }) {
   const [result, setResult] = useState<Site | null>(null);
   const [err, setErr] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const [ai, setAi] = useState(1);                                // public website: how much of the AI model is loaded
+  useEffect(() => {
+    if (!isDemo()) return;
+    const t = window.setInterval(() => import("../browserAi").then((m) => { setAi(m.modelProgress()); if (m.modelProgress() === 1) window.clearInterval(t); }), 300);
+    return () => window.clearInterval(t);
+  }, []);
 
   const refresh = async (sv = survey, jump = true) => {
     const st = await getState();
@@ -184,7 +192,14 @@ function Uplink({ droneKey }: { droneKey: string }) {
           </motion.div>
         )}
       </AnimatePresence>
-      {sending && isDemo() && <p className="muted" style={{ textAlign: "center", fontSize: ".82rem" }}>The first photo also downloads the AI model (about 50 MB), so it takes longer.</p>}
+      {ai < 1 && (
+        <div style={{ marginTop: 18 }} role="status">
+          <div style={{ height: 6, borderRadius: 3, background: "rgba(255,255,255,.1)", overflow: "hidden" }}>
+            <div style={{ height: "100%", width: `${Math.round(ai * 100)}%`, background: "#2dd4bf", transition: "width .3s" }} />
+          </div>
+          <p className="muted" style={{ textAlign: "center", fontSize: ".82rem" }}>Loading the AI model: {Math.round(ai * 100)}%. This happens once per visit.{sending ? " Your photo is next." : ""}</p>
+        </div>
+      )}
       {err && <p style={{ color: "#fca5a5", textAlign: "center" }}>{err}</p>}
 
       <details style={{ marginTop: 40 }} className="muted">

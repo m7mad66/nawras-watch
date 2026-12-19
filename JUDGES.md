@@ -14,7 +14,7 @@ Nawras Watch finds litter and oil on the beach from drone photos, decides which 
 **Two-minute test:**
 
 1. Open https://nawras-watch.vercel.app/#/drone and press **Connect**. The key is already filled in.
-2. Press **Oil**, **Beach litter** or **E-waste**, or take your own photo. Then press **Send to Nawras Watch**. The first photo takes longer, because the browser downloads the AI model (about 50 MB).
+2. Press **Oil**, **Beach litter** or **E-waste**, or take your own photo. Then press **Send to Nawras Watch**. The AI model (about 20 MB) loads first, with a progress bar.
 3. Press **See it on the website**. Your site is now on the map, in the numbers and in the to-do list under **Drones & insights**.
 4. Open the site and choose **Send team** or **False alarm**.
 
@@ -132,7 +132,7 @@ mAP50 runs from 0 to 1, and higher is better. The e-waste score is high partly b
 | Idea | Where to see it |
 |---|---|
 | **Ranked by danger, not by amount.** One oil sheen outranks a beach full of paper, and one battery outranks several paper cups. | [`app/scoring.py`](app/scoring.py) |
-| **The AI can run with no server and no signal to one.** Once the page and model are loaded, photos are analysed on the device itself. | [`web/src/browserAi.ts`](web/src/browserAi.ts) |
+| **The AI can run with no server and no signal to one.** Once the page and model are loaded, photos are analysed on the device itself. | [`web/src/browserAi.ts`](web/src/browserAi.ts), [`scripts/export_browser_model.py`](scripts/export_browser_model.py) |
 | **Litter and oil in one model.** One photo is checked for seven litter types and oil at the same time. | [`app/detect.py`](app/detect.py), [`notebooks/train_colab_v3.ipynb`](notebooks/train_colab_v3.ipynb) |
 | **From detection to a work order.** Neighbouring dirty sites are grouped into one team trip, and oil stays at the top until a person reviews it. | `actions()` in [`app/insights.py`](app/insights.py) |
 | **Mistakes become training material.** Sites marked as false alarms are listed as photos for the next training run. | `actions()` in [`app/insights.py`](app/insights.py) |

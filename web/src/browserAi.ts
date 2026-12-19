@@ -9,14 +9,35 @@ const COLOURS: Record<LitterType, string> = {
 };
 const SIZE = 640, CONF = 0.25, IOU = 0.7;
 
+const MODEL = "/model/nawras_v3_fp16.onnx", MODEL_BYTES = 19_100_000;
+
+let progress = 0;
+/** 0 to 1: how much of the AI model is downloaded and ready. */
+export const modelProgress = () => progress;
+
+async function download(url: string) {
+  const r = await fetch(url);
+  if (!r.ok || !r.body) throw new Error("The AI model could not be downloaded. Check the connection and try again.");
+  const size = Number(r.headers.get("content-length")) || MODEL_BYTES, parts: Uint8Array[] = [], rd = r.body.getReader();
+  let got = 0;
+  for (;;) {
+    const { done, value } = await rd.read(); if (done) break;
+    parts.push(value); got += value.length; progress = Math.min(0.95, (got / size) * 0.95);
+  }
+  const all = new Uint8Array(got); let at = 0;
+  for (const p of parts) { all.set(p, at); at += p.length; }
+  return all;
+}
+
 let loading: Promise<{ ort: typeof import("onnxruntime-web/wasm"); session: InferenceSession }> | null = null;
 export function loadModel() {
   loading ??= (async () => {
-    const ort = await import("onnxruntime-web/wasm");
+    const [ort, model] = await Promise.all([import("onnxruntime-web/wasm"), download(MODEL)]);
     ort.env.wasm.numThreads = 1;                 // more threads need special server headers
-    const session = await ort.InferenceSession.create("/model/nawras_v3.onnx", { executionProviders: ["wasm"] });
+    const session = await ort.InferenceSession.create(model, { executionProviders: ["wasm"] });
+    progress = 1;
     return { ort, session };
-  })().catch((e) => { loading = null; throw e; });
+  })().catch((e) => { loading = null; progress = 0; throw e; });
   return loading;
 }
 
