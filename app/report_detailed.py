@@ -98,7 +98,7 @@ def footer(canvas, doc):
     canvas.saveState()
     canvas.setFont("Helvetica", 7.5)
     canvas.setFillColor(colors.HexColor("#777777"))
-    canvas.drawString(15 * mm, 10 * mm, "Nawras Watch - detailed survey report - prototype. GPS locations are simulated (phone + bucket demo).")
+    canvas.drawString(15 * mm, 10 * mm, "Nawras Watch - detailed survey report. GPS points are simulated unless a site says otherwise.")
     canvas.drawRightString(195 * mm, 10 * mm, f"page {doc.page}")
     canvas.setStrokeColor(SEA)
     canvas.setLineWidth(2)
@@ -203,7 +203,7 @@ def make_detailed_report(sites_json_path, out_pdf_path) -> str:
         story.append(status_badge(s))
         story.append(Spacer(1, 6))
         rv = s.get("review", {})
-        info = [["GPS (simulated)", f"{s['lat']:.6f}, {s['lon']:.6f}"],
+        info = [[f"GPS ({'simulated' if s.get('location_simulated', True) else 'from the ' + s.get('gps', 'photo')})", f"{s['lat']:.6f}, {s['lon']:.6f}"],
                 ["Photo time", (s.get("photo_time") or "-").replace("T", " ")],
                 ["Urgency score", f"{s['score']}  ({s.get('reason', '')})"],
                 ["Change since last survey", s.get("change", "-")],
@@ -245,7 +245,7 @@ def make_detailed_report(sites_json_path, out_pdf_path) -> str:
     for line in ["Crowded scenes with many small items: most items are missed (mixed litter score 0.174).",
                  "Large oil spills: the box often covers only part of the spill; the alert still fires.",
                  "Occasional false alarms (for example a dark rocky island marked as oil). Reviewers mark these as false alarms.",
-                 "This prototype uses a phone over a bucket and simulated GPS points; a real drone flight was not tested."]:
+                 "A phone plays the drone. GPS points are simulated unless a site says otherwise. A real drone flight was not tested."]:
         story.append(Paragraph(f"- {line}", BODY))
 
     out = Path(out_pdf_path)

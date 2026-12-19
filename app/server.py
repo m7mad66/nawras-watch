@@ -61,13 +61,19 @@ def drone_check(key: str = Form(...)):
 
 
 @app.post("/api/drone/upload")
-async def drone_upload(key: str = Form(...), survey: str = Form(...), site: str = Form(...), photo: UploadFile = File(...)):
+async def drone_upload(key: str = Form(...), survey: str = Form(...), site: str = Form(...), photo: UploadFile = File(...),
+                       lat: float | None = Form(None), lon: float | None = Form(None), gps: str | None = Form(None)):
     check_key(key)
     data = await photo.read()
     if not data or len(data) > MAX_PHOTO:
         raise HTTPException(status_code=400, detail="Photo missing or too big")
+    pos = None
+    if lat is not None and lon is not None:
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180) or gps not in ("photo", "phone"):
+            raise HTTPException(status_code=400, detail="Bad GPS position")
+        pos = {"lat": lat, "lon": lon, "gps": gps}
     try:
-        entry = core.add_drone_photo(survey, site, data)
+        entry = core.add_drone_photo(survey, site, data, gps=pos)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))
     return entry

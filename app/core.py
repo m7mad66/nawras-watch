@@ -95,7 +95,8 @@ def alert_site(data: dict, site: dict) -> tuple[bool, str]:
         tmp.unlink(missing_ok=True)
 
 
-def add_drone_photo(survey: str, site_id: str, photo_bytes: bytes, conf: float = 0.25) -> dict:
+def add_drone_photo(survey: str, site_id: str, photo_bytes: bytes, conf: float = 0.25, gps: dict | None = None) -> dict:
+    """gps: real position {"lat", "lon", "gps": "photo" | "phone"}. Without it the site keeps its simulated point."""
     pts = {p["id"]: p for p in route()}
     if site_id not in pts:
         raise ValueError("unknown site")
@@ -110,7 +111,7 @@ def add_drone_photo(survey: str, site_id: str, photo_bytes: bytes, conf: float =
     ImageOps.exif_transpose(img).convert("RGB").save(raw_p, quality=88)
     r["annotated"].save(ann_p, quality=88)
     now = datetime.now().isoformat(timespec="seconds")
-    entry = {"id": site_id, "lat": site["lat"], "lon": site["lon"], "location_simulated": True,
+    entry = {"id": site_id, "lat": site["lat"], "lon": site["lon"], "location_simulated": gps is None, **(gps or {}),
              "image": f"outputs/{survey}/{site_id}.jpg", "annotated_image": f"outputs/{survey}/{site_id}_boxes.jpg",
              "counts": r["counts"], "detections": r["detections"], **sc, "photo_time": now}
     data = load_survey(survey)

@@ -25,9 +25,9 @@ def check(name, ok, info=""):
         sys.exit(1)
 
 
-def send(survey, site, key=KEY):
+def send(survey, site, key=KEY, **extra):
     photo = PHOTOS / survey / f"{site}.jpg"
-    return requests.post(f"{URL}/api/drone/upload", data={"key": key, "survey": survey, "site": site},
+    return requests.post(f"{URL}/api/drone/upload", data={"key": key, "survey": survey, "site": site, **extra},
                          files={"photo": (photo.name, photo.read_bytes(), "image/jpeg")}, timeout=180)
 
 
@@ -38,6 +38,9 @@ for s in ["survey1", "survey2"]:
 r = send("survey1", "S03"); r.raise_for_status(); oil = r.json()
 check("oil photo becomes an emergency", oil["emergency"] and oil["band"] == "red",
       f"oil sheen, {max(d['conf'] for d in oil['detections']):.0%} confidence")
+r = send("survey1", "S06", lat=24.0972, lon=53.5093, gps="photo"); r.raise_for_status(); g = r.json()
+check("real GPS is kept", g["lat"] == 24.0972 and g["location_simulated"] is False)
+check("impossible GPS is refused", send("survey1", "S06", lat=999, lon=0, gps="photo").status_code == 400)
 r = send("survey1", "S05"); r.raise_for_status(); beach = r.json()
 check("beach photo: litter found by type", sum(beach["counts"].values()) > 0,
       f"{ {k: v for k, v in beach['counts'].items() if v} }, score {beach['score']}, {beach['band']}")
