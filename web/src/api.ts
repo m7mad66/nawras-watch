@@ -1,5 +1,6 @@
 // Types and calls for the Nawras Watch Python server.
 import { useEffect, useRef, useState } from "react";
+import { actions, compare, liveDrone, patterns, scoreSite } from "./rules";
 
 export type Band = "red" | "amber" | "green";
 export type LitterType = "plastic" | "metal" | "glass" | "paper" | "cloth" | "e_waste" | "other" | "oil_sheen";
@@ -40,12 +41,19 @@ export const TYPE_COLOR: Record<LitterType, string> = {
 export const nice = (t: string) => t.replace("_", " ");
 export const bandText: Record<Band, string> = { red: "Clean up now", amber: "Check soon", green: "Low priority" };
 
-// ---- Demo mode: with no AI server (e.g. the Vercel MVP) the site shows a saved snapshot of real results
-// (web/public/demo/state.json, made by scripts/export_demo.py). Reviews are then kept in this browser only.
+// ---- Browser mode: with no AI server (the public website) the site starts from saved sample results
+// (web/public/demo/state.json, made by scripts/export_demo.py). New photos are analysed by the same model inside the
+// browser (browserAi.ts) and, like the reviews, are kept in this browser only.
 let demo = false;
 export const isDemo = () => demo;
 const REVIEWS = "nw-demo-reviews";
+const PHOTOS = "nw-demo-photos";
+export const DEMO_KEY = "demo-drone";
 type DemoReviews = Record<string, Record<string, Review>>;
+type DemoPhotos = Record<string, Record<string, Site>>;
+const loadPhotos = (): DemoPhotos => { try { return JSON.parse(localStorage.getItem(PHOTOS) || "{}"); } catch { return {}; } };
+/** Photos made in the browser are data: URLs; the others are files on the server. */
+export const imgSrc = (p: string) => (p.startsWith("data:") ? p : "/" + p);
 const localIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };
 const loadReviews = (): DemoReviews => { try { return JSON.parse(localStorage.getItem(REVIEWS) || "{}"); } catch { return {}; } };
 
@@ -63,10 +71,19 @@ export async function getState(): Promise<State> {
   if (!r.ok) throw new Error("server");
   demo = true;
   const s: State = await r.json();
-  const rev = loadReviews();
-  (["survey1", "survey2"] as const).forEach((k) => s.surveys[k].sites.forEach((site) => {
-    if (site.id in (rev[k] || {})) { const v = rev[k][site.id]; if (v) site.review = v; else delete site.review; }
-  }));
+  const rev = loadReviews(), added = loadPhotos();
+  (["survey1", "survey2"] as const).forEach((k) => {
+    const mine = added[k] || {};
+    s.surveys[k].sites = [...s.surveys[k].sites.filter((x) => !mine[x.id]), ...Object.values(mine)].sort((a, b) => a.id.localeCompare(b.id));
+    s.surveys[k].sites.forEach((site) => {
+      if (site.id in (rev[k] || {})) { const v = rev[k][site.id]; if (v) site.review = v; else delete site.review; }
+    });
+  });
+  const { survey1: a, survey2: b } = s.surveys;
+  s.compare = a.sites.length && b.sites.length ? compare(a.sites, b.sites) : [];
+  b.sites.forEach((x) => { x.change = s.compare.find((r) => r.id === x.id)?.change ?? x.change; });
+  s.actions = actions(s.route, a, b); s.patterns = patterns(s.route, a, b);
+  s.drones = s.drones.map((d) => (d.simulated ? d : liveDrone(d, s.route, a, b)));
   return s;
 }
 
@@ -85,15 +102,17 @@ export async function postReview(survey: string, site: string, status: Review["s
 export const reportUrl = (survey: string, kind: "detailed" | "short") =>
   demo ? `/demo/${kind}_report_${survey}.pdf` : `/api/report/${survey}?kind=${kind}`;
 
-/** true if the AI server is reachable (the drone page needs it). */
-export async function serverOnline() { return (await liveState()) !== null; }
+/** true if the AI server is reachable; otherwise the drone page uses the AI in the browser. */
+export async function serverOnline() { const on = (await liveState()) !== null; demo = !on; return on; }
 
 export async function droneCheck(key: string) {
+  if (!(await serverOnline())) return key === DEMO_KEY;
   const f = new FormData(); f.append("key", key);
   try { return (await fetch("/api/drone/check", { method: "POST", body: f })).ok; } catch { return false; }
 }
 
 export async function droneUpload(key: string, survey: string, site: string, photo: Blob): Promise<Site> {
+  if (demo) return addInBrowser(survey, site, photo);
   const f = new FormData();
   f.append("key", key); f.append("survey", survey); f.append("site", site); f.append("photo", photo, "photo.jpg");
   const r = await fetch("/api/drone/upload", { method: "POST", body: f });
@@ -101,7 +120,27 @@ export async function droneUpload(key: string, survey: string, site: string, pho
   return r.json();
 }
 
+async function addInBrowser(survey: string, id: string, photo: Blob): Promise<Site> {
+  const { detectInBrowser } = await import("./browserAi");
+  const p = (await getState()).route.find((r) => r.id === id)!;
+  const { detections, annotated } = await detectInBrowser(photo);
+  const sc = scoreSite(detections), now = localIso();
+  const site: Site = { id, lat: p.lat, lon: p.lon, location_simulated: true, image: annotated, annotated_image: annotated, detections, ...sc,
+    change: detections.length ? "new" : "clean", photo_time: now };
+  if (sc.emergency) site.auto_alert = { sent: false, message: "Telegram not set up, so no message was sent.", at: now };
+  const all = loadPhotos(), rev = loadReviews();
+  (all[survey] ??= {})[id] = site;
+  if (rev[survey]) { delete rev[survey][id]; localStorage.setItem(REVIEWS, JSON.stringify(rev)); }   // a new photo needs a new review
+  try { localStorage.setItem(PHOTOS, JSON.stringify(all)); } catch { throw new Error("This browser's storage is full. Open Mission settings and restart the survey."); }
+  return site;
+}
+
 export async function droneReset(key: string, survey: string) {
+  if (demo) {                                                    // back to the sample data
+    const all = loadPhotos(), rev = loadReviews(); delete all[survey]; delete rev[survey];
+    localStorage.setItem(PHOTOS, JSON.stringify(all)); localStorage.setItem(REVIEWS, JSON.stringify(rev));
+    return true;
+  }
   const f = new FormData(); f.append("key", key); f.append("survey", survey);
   return (await fetch("/api/drone/reset", { method: "POST", body: f })).ok;
 }

@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
-import { Check, Download, FileText, Flame, Layers, ShieldAlert, Trash2, Truck, Undo2, X } from "lucide-react";
+import { Check, Download, FileText, Flame, Layers, ShieldAlert, Trash2, Truck, Undo2, X, ScanSearch } from "lucide-react";
 import { useState } from "react";
-import { State, TYPES, TYPE_COLOR, bandText, hhmm, isDemo, items, postReview, reportUrl, totals } from "../api";
+import { State, TYPES, TYPE_COLOR, bandText, hhmm, imgSrc, isDemo, items, postReview, reportUrl, totals } from "../api";
 import { BeforeAfter, Bars, Donut, RouteRadar } from "../components/charts";
 import { CountUp, Reveal, StatusBadge, TypeChips } from "../components/ui";
 
@@ -43,11 +43,12 @@ export default function Reports({ state, survey, reload, openSite }: { state: St
           </h1>
           <motion.p className="lead" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.7 }}>
             A drone photographs the shoreline, our AI finds litter by type and oil sheens, ranks every site by urgency and
-            tells clean-up teams where to go first, then proves what was cleared.
+            tells clean-up teams where to go first. A second flight compares each site before and after.
           </motion.p>
           <motion.div style={{ display: "flex", gap: 12, marginTop: 26, flexWrap: "wrap" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
-            <a className="btn gold" href={reportUrl(survey, "detailed")} target="_blank" style={{ textDecoration: "none", pointerEvents: data.sites.length ? "auto" : "none", opacity: data.sites.length ? 1 : .5 }}>
-              <FileText size={17} /> Detailed report (PDF)
+            {isDemo() && <a className="btn gold" href="#/drone" style={{ textDecoration: "none" }}><ScanSearch size={17} /> Try the AI on a photo</a>}
+            <a className={`btn ${isDemo() ? "" : "gold"}`} href={reportUrl(survey, "detailed")} target="_blank" style={{ textDecoration: "none", pointerEvents: data.sites.length ? "auto" : "none", opacity: data.sites.length ? 1 : .5 }}>
+              <FileText size={17} /> {isDemo() ? "Sample report (PDF)" : "Detailed report (PDF)"}
             </a>
             <button className="btn" onClick={() => document.getElementById("sites")?.scrollIntoView({ behavior: "smooth" })}><Layers size={17} /> Review sites</button>
           </motion.div>
@@ -107,7 +108,7 @@ export default function Reports({ state, survey, reload, openSite }: { state: St
         </div>
         {both.length && ba ? (
           <div className="grid" style={{ gridTemplateColumns: "minmax(0,1.4fr) minmax(0,1fr)", gap: 18 }}>
-            <BeforeAfter before={"/" + s1.find((s) => s.id === ba)!.annotated_image} after={"/" + s2.find((s) => s.id === ba)!.annotated_image} />
+            <BeforeAfter before={imgSrc(s1.find((s) => s.id === ba)!.annotated_image)} after={imgSrc(s2.find((s) => s.id === ba)!.annotated_image)} />
             <div className="card glow">
               <div className="kpi"><div className={`v ${i2 <= i1 ? "grad-teal" : "grad-gold"}`}><CountUp to={i1 ? Math.round((Math.abs(i1 - i2) / i1) * 100) : 0} suffix="%" /></div><div className="l">{i2 <= i1 ? "fewer" : "more"} items at the {both.length} sites flown twice · {i1} → {i2}</div></div>
               {isDemo() && <p className="muted" style={{ fontSize: ".78rem", margin: "12px 0 0" }}>Sample data: both surveys use different public test photos, so this shows the comparison tool, not a real clean-up.</p>}
@@ -143,7 +144,7 @@ export default function Reports({ state, survey, reload, openSite }: { state: St
           {shown.map((s, i) => (
             <motion.div key={s.id} layout initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.04 }} className="card" style={{ padding: 0, borderColor: s.emergency ? "rgba(239,68,68,.6)" : undefined }}>
               <div style={{ position: "relative", cursor: "pointer" }} onClick={() => openSite(s.id)}>
-                <img src={"/" + s.annotated_image} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", display: "block" }} />
+                <img src={imgSrc(s.annotated_image)} style={{ width: "100%", aspectRatio: "4/3", objectFit: "cover", display: "block" }} />
                 <div style={{ position: "absolute", left: 12, top: 12 }}><StatusBadge site={s} /></div>
                 <div className="mono" style={{ position: "absolute", right: 12, top: 12, background: "rgba(5,13,22,.75)", padding: "4px 10px", borderRadius: 8, fontSize: ".8rem" }}>{s.id} · {hhmm(s.photo_time)}</div>
               </div>

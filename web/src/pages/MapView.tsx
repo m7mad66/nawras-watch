@@ -3,7 +3,7 @@ import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { Crosshair, Navigation, Plane, Truck, Undo2, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Site, State, TYPE_COLOR, hhmm, nice, postReview } from "../api";
+import { Site, State, TYPE_COLOR, hhmm, imgSrc, nice, postReview } from "../api";
 import { StatusBadge, TypeChips, levelText } from "../components/ui";
 
 maplibregl.setWorkerUrl("/maplibre/maplibre-gl-worker.mjs"); // map engine helper, served from web/public
@@ -137,7 +137,7 @@ export default function MapView({ state, survey, reload, focus, setFocus }: {
             transition={{ type: "spring", stiffness: 260, damping: 30 }} className="card"
             style={{ position: "absolute", right: 16, top: 16, bottom: 16, width: "min(400px, calc(100% - 32px))", overflowY: "auto", padding: 0, background: "rgba(8,20,32,.9)" }}>
             <button className="btn" style={{ position: "absolute", right: 12, top: 12, zIndex: 2, padding: 8 }} onClick={() => setFocus(null)}><X size={16} /></button>
-            {sel ? <img src={"/" + sel.annotated_image} style={{ width: "100%", display: "block" }} /> : <div style={{ height: 120 }} />}
+            {sel ? <img src={imgSrc(sel.annotated_image)} style={{ width: "100%", display: "block" }} /> : <div style={{ height: 120 }} />}
             <div style={{ padding: 20 }}>
               <div className="eyebrow">{selPoint.spot}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "10px 0" }}>

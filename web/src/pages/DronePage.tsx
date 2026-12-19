@@ -1,8 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
 import { Camera, ChevronLeft, ChevronRight, KeyRound, Lock, RotateCcw, Send, Satellite } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { RoutePoint, Site, droneCheck, droneReset, droneUpload, getState, serverOnline } from "../api";
+import { DEMO_KEY, RoutePoint, Site, droneCheck, droneReset, droneUpload, getState, imgSrc, isDemo, serverOnline } from "../api";
 import { StatusBadge, TypeChips } from "../components/ui";
+
+const SAMPLES = [["Oil", "/outputs/survey1/S03.jpg"], ["Beach litter", "/outputs/survey1/S05.jpg"], ["E-waste", "/outputs/survey1/S06.jpg"]];
 
 /** Shrink the phone photo before sending (faster on mobile data). */
 async function shrink(file: File, max = 1600): Promise<Blob> {
@@ -20,7 +22,7 @@ export default function DronePage() {
   const [typed, setTyped] = useState("");
   const [bad, setBad] = useState(false);
   const [online, setOnline] = useState(true);
-  useEffect(() => { serverOnline().then(setOnline); }, []);
+  useEffect(() => { serverOnline().then((on) => { setOnline(on); if (!on) setTyped((t) => t || DEMO_KEY); }); }, []);
   useEffect(() => { if (key) droneCheck(key).then((g) => { setOk(g); if (!g) sessionStorage.removeItem("cw-key"); }); }, [key]);
 
   if (!ok) {
@@ -34,9 +36,9 @@ export default function DronePage() {
           <p className="muted" style={{ fontSize: ".9rem" }}>Only the drone can send photos. Enter the drone key.</p>
           <input type="password" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Drone key" autoComplete="off"
             style={{ width: "100%", padding: "14px 16px", borderRadius: 14, border: "1px solid rgba(233,216,166,.3)", background: "rgba(0,0,0,.3)", color: "#fff", fontSize: "1rem", marginTop: 8 }} />
-          {bad && online && <p style={{ color: "#fca5a5", fontSize: ".85rem" }}>Wrong key.</p>}
-          {!online && <p style={{ color: "#e8b96a", fontSize: ".85rem", lineHeight: 1.5 }}>This is the demo website. The drone uplink needs the AI server, which runs on our laptop during the live demo. <a href="#/" style={{ color: "#2dd4bf" }}>See the results →</a></p>}
-          <button className="btn gold" disabled={!online} style={{ width: "100%", justifyContent: "center", marginTop: 14, opacity: online ? 1 : .45 }}><KeyRound size={16} /> Connect</button>
+          {bad && <p style={{ color: "#fca5a5", fontSize: ".85rem" }}>Wrong key.</p>}
+          {!online && <p style={{ color: "#e8b96a", fontSize: ".85rem", lineHeight: 1.5 }}>The key for this public website is <b>{DEMO_KEY}</b>. Photos are analysed inside your browser and never leave this device.</p>}
+          <button className="btn gold" style={{ width: "100%", justifyContent: "center", marginTop: 14 }}><KeyRound size={16} /> Connect</button>
         </motion.form>
       </div>
     );
@@ -135,7 +137,7 @@ function Uplink({ droneKey }: { droneKey: string }) {
       <AnimatePresence mode="wait">
         {result ? (
           <motion.div key="res" initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} className="card glow" style={{ marginTop: 16, padding: 0 }}>
-            <img src={"/" + result.annotated_image + "?t=" + Date.now()} style={{ width: "100%", display: "block" }} />
+            <img src={imgSrc(result.annotated_image) + (isDemo() ? "" : "?t=" + Date.now())} style={{ width: "100%", display: "block" }} />
             <div style={{ padding: 18 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, justifyContent: "space-between" }}>
                 <b style={{ fontFamily: "var(--display)", fontSize: "1.3rem" }}>{result.id} received ✓</b><StatusBadge site={result} />
@@ -143,6 +145,7 @@ function Uplink({ droneKey }: { droneKey: string }) {
               {result.emergency && <p style={{ color: "#fca5a5", fontWeight: 700 }}>🚨 Oil sheen. {result.auto_alert?.sent ? "Clean-up team alerted automatically." : "Alert the team now (Telegram not set up)."}</p>}
               <div style={{ marginTop: 8 }}><TypeChips counts={result.counts} /></div>
               <button className="btn gold" style={{ width: "100%", justifyContent: "center", marginTop: 16 }} onClick={next}>Next site <ChevronRight size={16} /></button>
+              {isDemo() && <a className="btn" href="#/" style={{ width: "100%", justifyContent: "center", marginTop: 10, textDecoration: "none" }}>See it on the website</a>}
             </div>
           </motion.div>
         ) : preview ? (
@@ -157,7 +160,7 @@ function Uplink({ droneKey }: { droneKey: string }) {
             <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
               <button className="btn" onClick={() => input.current?.click()} disabled={sending}><RotateCcw size={16} /> Retake</button>
               <button className="btn gold" style={{ flex: 1, justifyContent: "center" }} onClick={send} disabled={sending}>
-                {sending ? <><Satellite size={16} /> Transmitting & analysing…</> : <><Send size={16} /> Send to Nawras Watch</>}
+                {sending ? <><Satellite size={16} /> {isDemo() ? "Analysing in your browser…" : "Transmitting & analysing…"}</> : <><Send size={16} /> Send to Nawras Watch</>}
               </button>
             </div>
           </motion.div>
@@ -170,9 +173,18 @@ function Uplink({ droneKey }: { droneKey: string }) {
               <Camera size={58} color="#e8b96a" />
             </motion.button>
             <p className="muted" style={{ marginTop: 18, textAlign: "center" }}>Hold the phone over the site and take the photo.</p>
+            {isDemo() && (
+              <div style={{ textAlign: "center", marginTop: 6 }}>
+                <p className="muted" style={{ fontSize: ".82rem" }}>No photo ready? Use a test photo the AI never trained on:</p>
+                <div style={{ display: "flex", gap: 8, justifyContent: "center", flexWrap: "wrap" }}>
+                  {SAMPLES.map(([name, src]) => <button key={name} className="btn" onClick={async () => pick(new File([await (await fetch(src)).blob()], "sample.jpg", { type: "image/jpeg" }))}>{name}</button>)}
+                </div>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
+      {sending && isDemo() && <p className="muted" style={{ textAlign: "center", fontSize: ".82rem" }}>The first photo also downloads the AI model (about 50 MB), so it takes longer.</p>}
       {err && <p style={{ color: "#fca5a5", textAlign: "center" }}>{err}</p>}
 
       <details style={{ marginTop: 40 }} className="muted">

@@ -81,7 +81,7 @@ function Dashboard() {
             <button className={survey === "survey1" ? "on" : ""} onClick={() => setSurvey("survey1")}>Survey 1</button>
             <button className={survey === "survey2" ? "on" : ""} onClick={() => setSurvey("survey2")}>Survey 2</button>
           </div>
-          <div className="live" title={isDemo() ? "Saved snapshot of real AI results. The live demo runs the AI on our laptop." : ""}>{error ? <><AlertTriangle size={14} color="#f59e0b" /> OFFLINE</> : isDemo() ? <><span className="dot" style={{ background: "#e8b96a" }} /> DEMO SNAPSHOT</> : <><span className="dot" /> LIVE</>}</div>
+          <div className="live" title={isDemo() ? "Starts with sample results. New photos are analysed by our AI inside your browser and stay on this device." : ""}>{error ? <><AlertTriangle size={14} color="#f59e0b" /> OFFLINE</> : isDemo() ? <><span className="dot" style={{ background: "#e8b96a" }} /> SAMPLE DATA</> : <><span className="dot" /> LIVE</>}</div>
         </div>
       </nav>
 
@@ -115,7 +115,7 @@ function Dashboard() {
         </AnimatePresence>
       </div>
       <footer className="wrap muted mono" style={{ fontSize: ".7rem", letterSpacing: ".1em", padding: "40px 28px 30px", opacity: .7 }}>
-        PROTOTYPE · A PHONE ACTS AS THE DRONE · {isDemo() ? "PUBLIC TEST PHOTOS, NOT TAKEN AT AL MIRFA · " : ""}GPS POINTS SIMULATED ALONG AL MIRFA BEACH · AI MODEL {state?.model ?? ""}
+        MVP · A PHONE ACTS AS THE DRONE · {isDemo() ? "PUBLIC TEST PHOTOS, NOT TAKEN AT AL MIRFA · " : ""}GPS POINTS SIMULATED ALONG AL MIRFA BEACH · AI MODEL {state?.model ?? ""}
       </footer>
     </>
   );
