@@ -1,0 +1,2 @@
+{ "name": "Nawras Watch", "short_name": "Nawras", "start_url": "/#/drone", "display": "standalone", "background_color": "#050d16", "theme_color": "#050d16",
+  "icons": [{ "src": "/brand/icon.png", "sizes": "512x512", "type": "image/png" }] }

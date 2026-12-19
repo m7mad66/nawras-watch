@@ -1,11 +1,11 @@
 import { motion } from "framer-motion";
-import { Check, Download, FileText, Flame, Layers, ShieldAlert, Trash2, Truck, Undo2, X, ScanSearch } from "lucide-react";
+import { Check, Download, FileText, Flame, Layers, ShieldAlert, Trash2, Truck, Undo2, X, ScanSearch, Smartphone } from "lucide-react";
 import { useState } from "react";
 import { State, TYPES, TYPE_COLOR, bandText, hhmm, imgSrc, isDemo, items, postReview, reportUrl, totals } from "../api";
 import { BeforeAfter, Bars, Donut, RouteRadar } from "../components/charts";
 import { CountUp, Reveal, StatusBadge, TypeChips } from "../components/ui";
 
-export default function Reports({ state, survey, reload, openSite }: { state: State; survey: "survey1" | "survey2"; reload: () => void; openSite: (id: string) => void }) {
+export default function Reports({ state, survey, reload, openSite, connect }: { state: State; survey: "survey1" | "survey2"; reload: () => void; openSite: (id: string) => void; connect: () => void }) {
   const data = state.surveys[survey];
   const sites = [...data.sites].sort((a, b) => Number(b.emergency) - Number(a.emergency) || b.score - a.score);
   const t = totals(data.sites);
@@ -47,8 +47,9 @@ export default function Reports({ state, survey, reload, openSite }: { state: St
           </motion.p>
           <motion.div style={{ display: "flex", gap: 12, marginTop: 26, flexWrap: "wrap" }} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}>
             {isDemo() && <a className="btn gold" href="#/drone" style={{ textDecoration: "none" }}><ScanSearch size={17} /> Try the AI on a photo</a>}
-            <a className={`btn ${isDemo() ? "" : "gold"}`} href={reportUrl(survey, "detailed")} target="_blank" style={{ textDecoration: "none", pointerEvents: data.sites.length ? "auto" : "none", opacity: data.sites.length ? 1 : .5 }}>
-              <FileText size={17} /> {isDemo() ? "Sample report (PDF)" : "Detailed report (PDF)"}
+            {isDemo() && <button className="btn teal" onClick={connect}><Smartphone size={17} /> Connect a phone</button>}
+            <a className={`btn ${isDemo() ? "" : "gold"}`} href={isDemo() ? `#/report?${survey}` : reportUrl(survey, "detailed")} target={isDemo() ? undefined : "_blank"} style={{ textDecoration: "none", pointerEvents: data.sites.length ? "auto" : "none", opacity: data.sites.length ? 1 : .5 }}>
+              <FileText size={17} /> {isDemo() ? "Survey report" : "Detailed report (PDF)"}
             </a>
             <button className="btn" onClick={() => document.getElementById("sites")?.scrollIntoView({ behavior: "smooth" })}><Layers size={17} /> Review sites</button>
           </motion.div>
@@ -136,7 +137,7 @@ export default function Reports({ state, survey, reload, openSite }: { state: St
               <button className={filter === "all" ? "on" : ""} onClick={() => setFilter("all")}>All ({sites.length})</button>
               <button className={filter === "waiting" ? "on" : ""} onClick={() => setFilter("waiting")}>Waiting ({waiting})</button>
             </div>
-            <a className="btn" href={reportUrl(survey, "short")} target="_blank" style={{ textDecoration: "none" }}><Download size={16} /> Short PDF</a>
+            <a className="btn" href={isDemo() ? `#/report?${survey}` : reportUrl(survey, "short")} target={isDemo() ? undefined : "_blank"} style={{ textDecoration: "none" }}><Download size={16} /> {isDemo() ? "Report" : "Short PDF"}</a>
           </div>
         </div>
         {!shown.length && <div className="card muted">{data.sites.length ? "Nothing waiting. 🎉" : "No drone photos yet for this survey. They appear here live."}</div>}

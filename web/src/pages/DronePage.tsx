@@ -1,7 +1,10 @@
 import { AnimatePresence, motion } from "framer-motion";
-import { Camera, ChevronLeft, ChevronRight, KeyRound, Lock, RotateCcw, Send, Satellite } from "lucide-react";
+import { Camera, CloudOff, MapPin, Smartphone, ChevronLeft, ChevronRight, KeyRound, Lock, RotateCcw, Send, Satellite } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { DEMO_KEY, RoutePoint, Site, droneCheck, droneReset, droneUpload, getState, imgSrc, isDemo, serverOnline } from "../api";
+import { Gps, gpsFromPhone, gpsFromPhoto } from "../gps";
+import { joinLink, linkTarget, queueForLink, useLink } from "../link";
+import { saveForOffline } from "../offline";
 import { StatusBadge, TypeChips } from "../components/ui";
 
 const SAMPLES = [["Oil", "/outputs/survey1/S03.jpg"], ["Beach litter", "/outputs/survey1/S05.jpg"], ["E-waste", "/outputs/survey1/S06.jpg"]];
@@ -23,7 +26,7 @@ export default function DronePage() {
   const [bad, setBad] = useState(false);
   const [online, setOnline] = useState(true);
   useEffect(() => { serverOnline().then((on) => { setOnline(on);
-    if (!on) { setTyped((t) => t || DEMO_KEY); import("../browserAi").then((m) => m.loadModel()).catch(() => {}); }   // start loading the AI early
+    if (!on) { setTyped((t) => t || DEMO_KEY); if (linkTarget()) setKey(DEMO_KEY); /* the QR code is the key */ import("../browserAi").then((m) => m.loadModel()).catch(() => {}); }   // start loading the AI early
   }); }, []);
   useEffect(() => { if (key) droneCheck(key).then((g) => { setOk(g); if (!g) sessionStorage.removeItem("cw-key"); }); }, [key]);
 
@@ -39,7 +42,7 @@ export default function DronePage() {
           <input type="password" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Drone key" autoComplete="off"
             style={{ width: "100%", padding: "14px 16px", borderRadius: 14, border: "1px solid rgba(233,216,166,.3)", background: "rgba(0,0,0,.3)", color: "#fff", fontSize: "1rem", marginTop: 8 }} />
           {bad && <p style={{ color: "#fca5a5", fontSize: ".85rem" }}>Wrong key.</p>}
-          {!online && <p style={{ color: "#e8b96a", fontSize: ".85rem", lineHeight: 1.5 }}>The key for this public website is <b>{DEMO_KEY}</b>. Photos are analysed inside your browser and never leave this device.</p>}
+          {!online && <p style={{ color: "#e8b96a", fontSize: ".85rem", lineHeight: 1.5 }}>The key for this public website is <b>{DEMO_KEY}</b>. Photos are analysed inside your browser, not on a server.</p>}
           <button className="btn gold" style={{ width: "100%", justifyContent: "center", marginTop: 14 }}><KeyRound size={16} /> Connect</button>
         </motion.form>
       </div>
@@ -59,10 +62,15 @@ function Uplink({ droneKey }: { droneKey: string }) {
   const [result, setResult] = useState<Site | null>(null);
   const [err, setErr] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const [gps, setGps] = useState<Gps | null>(null);               // real position of this photo, if known
+  const [phoneGps, setPhoneGps] = useState(localStorage.getItem("nw-phone-gps") === "1");
+  const [offline, setOffline] = useState(false);
+  const link = useLink();
+  useEffect(() => { if (isDemo() && linkTarget()) joinLink(linkTarget()); }, []);
   const [ai, setAi] = useState(1);                                // public website: how much of the AI model is loaded
   useEffect(() => {
     if (!isDemo()) return;
-    const t = window.setInterval(() => import("../browserAi").then((m) => { setAi(m.modelProgress()); if (m.modelProgress() === 1) window.clearInterval(t); }), 300);
+    const t = window.setInterval(() => import("../browserAi").then((m) => { setAi(m.modelProgress()); if (m.modelProgress() === 1) { window.clearInterval(t); saveForOffline().then(setOffline); } }), 300);
     return () => window.clearInterval(t);
   }, []);
 
@@ -79,13 +87,15 @@ function Uplink({ droneKey }: { droneKey: string }) {
   const pick = async (f?: File) => {
     if (!f) return;
     setResult(null); setErr("");
-    const b = await shrink(f); setBlob(b); setPreview(URL.createObjectURL(b));
+    const pos = gpsFromPhoto(f), b = await shrink(f); setBlob(b); setPreview(URL.createObjectURL(b));   // read GPS from the original file
+    setGps(await pos ?? (phoneGps ? await gpsFromPhone().catch((e) => { setErr(e.message); return null; }) : null));
   };
   const send = async () => {
     if (!blob || !site) return;
     setSending(true); setErr("");
     try {
-      const r = await droneUpload(droneKey, survey, site.id, blob);
+      const r = await droneUpload(droneKey, survey, site.id, blob, gps);
+      queueForLink(survey, r.id);
       setResult(r); setPreview(null); setBlob(null);
       if (navigator.vibrate) navigator.vibrate(r.emergency ? [200, 100, 200, 100, 400] : 80);
       await refresh(survey, false);
@@ -106,7 +116,9 @@ function Uplink({ droneKey }: { droneKey: string }) {
         <img src="/brand/icon.png" style={{ width: 40, height: 40, borderRadius: 11 }} />
         <div style={{ flex: 1 }}>
           <b style={{ fontFamily: "var(--display)", fontSize: "1.15rem" }}>Falcon 1 · Uplink</b>
-          <div className="live" style={{ marginTop: 3 }}><span className="dot" /> CONNECTED TO NAWRAS WATCH</div>
+          <div className="live" style={{ marginTop: 3 }}>{link.status === "off" ? <><span className="dot" /> CONNECTED TO NAWRAS WATCH</>
+            : link.status === "linked" ? <><Smartphone size={13} /> LINKED TO THE WEBSITE</>
+            : <span style={{ color: "#e8b96a" }}>{link.status === "connecting" ? "LINKING TO THE WEBSITE…" : `NO LINK${link.pending ? `: ${link.pending} PHOTO${link.pending > 1 ? "S" : ""} WAITING` : ""}`}</span>}</div>
         </div>
       </header>
 
@@ -134,7 +146,7 @@ function Uplink({ droneKey }: { droneKey: string }) {
           <div style={{ flex: 1, textAlign: "center" }}>
             <div style={{ fontFamily: "var(--display)", fontWeight: 800, fontSize: "1.6rem" }}>{site.id}</div>
             <div className="muted" style={{ fontSize: ".78rem" }}>{site.spot}</div>
-            <div className="mono muted" style={{ fontSize: ".66rem" }}>{site.lat.toFixed(5)}, {site.lon.toFixed(5)} · SIMULATED GPS {done[site.id] ? "· ✓ SENT" : ""}</div>
+            <div className="mono muted" style={{ fontSize: ".66rem" }}>{(done[site.id]?.gps ? done[site.id] : site).lat.toFixed(5)}, {(done[site.id]?.gps ? done[site.id] : site).lon.toFixed(5)} · {done[site.id]?.gps ? "REAL" : "SIMULATED"} GPS {done[site.id] ? "· ✓ SENT" : ""}</div>
           </div>
           <button className="btn" style={{ padding: 10 }} onClick={() => { setIdx((idx + 1) % route.length); setResult(null); }}><ChevronRight size={18} /></button>
         </div>
@@ -153,7 +165,8 @@ function Uplink({ droneKey }: { droneKey: string }) {
               {result.emergency && <p style={{ color: "#fca5a5", fontWeight: 700 }}>🚨 Oil sheen. {result.auto_alert?.sent ? "Clean-up team alerted automatically." : "Alert the team now (Telegram not set up)."}</p>}
               <div style={{ marginTop: 8 }}><TypeChips counts={result.counts} /></div>
               <button className="btn gold" style={{ width: "100%", justifyContent: "center", marginTop: 16 }} onClick={next}>Next site <ChevronRight size={16} /></button>
-              {isDemo() && <a className="btn" href="#/" style={{ width: "100%", justifyContent: "center", marginTop: 10, textDecoration: "none" }}>See it on the website</a>}
+              {isDemo() && link.status !== "off" && <p className="muted" style={{ fontSize: ".85rem", margin: "12px 0 0", textAlign: "center" }}>{link.pending ? "Saved on this phone. It will be sent when the link is back." : "Delivered to the linked website."}</p>}
+              {isDemo() && link.status === "off" && <a className="btn" href="#/" style={{ width: "100%", justifyContent: "center", marginTop: 10, textDecoration: "none" }}>See it on the website</a>}
             </div>
           </motion.div>
         ) : preview ? (
@@ -165,6 +178,7 @@ function Uplink({ droneKey }: { droneKey: string }) {
                   animate={{ top: ["0%", "100%", "0%"] }} transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }} />
               )}
             </div>
+            <p className="muted" style={{ fontSize: ".82rem", margin: "10px 0 0" }}><MapPin size={13} /> {gps ? `Real GPS from the ${gps.source}: ${gps.lat.toFixed(5)}, ${gps.lon.toFixed(5)}` : "No GPS in this photo. The simulated point of this site is used."}</p>
             <div style={{ display: "flex", gap: 10, marginTop: 12 }}>
               <button className="btn" onClick={() => input.current?.click()} disabled={sending}><RotateCcw size={16} /> Retake</button>
               <button className="btn gold" style={{ flex: 1, justifyContent: "center" }} onClick={send} disabled={sending}>
@@ -181,6 +195,10 @@ function Uplink({ droneKey }: { droneKey: string }) {
               <Camera size={58} color="#e8b96a" />
             </motion.button>
             <p className="muted" style={{ marginTop: 18, textAlign: "center" }}>Hold the phone over the site and take the photo.</p>
+            <label className="muted" style={{ display: "flex", gap: 8, alignItems: "center", fontSize: ".85rem", cursor: "pointer", marginTop: 4 }}>
+              <input type="checkbox" checked={phoneGps} onChange={(e) => { setPhoneGps(e.target.checked); localStorage.setItem("nw-phone-gps", e.target.checked ? "1" : "0"); if (e.target.checked) gpsFromPhone().catch((x) => setErr(x.message)); }} />
+              Use this phone's real GPS
+            </label>
             {isDemo() && (
               <div style={{ textAlign: "center", marginTop: 6 }}>
                 <p className="muted" style={{ fontSize: ".82rem" }}>No photo ready? Use a test photo the AI never trained on:</p>
@@ -200,6 +218,7 @@ function Uplink({ droneKey }: { droneKey: string }) {
           <p className="muted" style={{ textAlign: "center", fontSize: ".82rem" }}>Loading the AI model: {Math.round(ai * 100)}%. This happens once per visit.{sending ? " Your photo is next." : ""}</p>
         </div>
       )}
+      {offline && <p className="muted" style={{ textAlign: "center", fontSize: ".78rem", marginTop: 18 }}><CloudOff size={13} /> Saved on this device: works with no signal.</p>}
       {err && <p style={{ color: "#fca5a5", textAlign: "center" }}>{err}</p>}
 
       <details style={{ marginTop: 40 }} className="muted">

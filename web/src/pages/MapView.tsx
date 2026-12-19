@@ -92,7 +92,7 @@ export default function MapView({ state, survey, reload, focus, setFocus }: {
         mk = new maplibregl.Marker({ element: outer }).setLngLat([p.lon, p.lat]).addTo(m);
         markers.current.set(p.id, mk);
       }
-      mk.setLngLat([p.lon, p.lat]);
+      mk.setLngLat(s ? [s.lon, s.lat] : [p.lon, p.lat]);      // a photo with real GPS moves its dot to the real place
       const el = mk.getElement().firstElementChild as HTMLDivElement;
       el.className = `marker ${s ? (s.emergency ? "oil" : s.band) : "none"}`;
       el.style.background = colorOf(s);
@@ -102,7 +102,7 @@ export default function MapView({ state, survey, reload, focus, setFocus }: {
   }, [byId]);
 
   useEffect(() => {
-    if (map.current && selPoint) map.current.flyTo({ center: [selPoint.lon, selPoint.lat], zoom: 17.2, pitch: 62, bearing: -20, duration: 1800, offset: [-160, 0] });
+    if (map.current && selPoint) map.current.flyTo({ center: sel ? [sel.lon, sel.lat] : [selPoint.lon, selPoint.lat], zoom: 17.2, pitch: 62, bearing: -20, duration: 1800, offset: [-160, 0] });
   }, [focus]);
 
   const review = async (status: "team_sent" | "false_alarm" | null) => { if (sel) { await postReview(survey, sel.id, status); reload(); } };
@@ -139,11 +139,11 @@ export default function MapView({ state, survey, reload, focus, setFocus }: {
             <button className="btn" style={{ position: "absolute", right: 12, top: 12, zIndex: 2, padding: 8 }} onClick={() => setFocus(null)}><X size={16} /></button>
             {sel ? <img src={imgSrc(sel.annotated_image)} style={{ width: "100%", display: "block" }} /> : <div style={{ height: 120 }} />}
             <div style={{ padding: 20 }}>
-              <div className="eyebrow">{selPoint.spot}</div>
+              <div className="eyebrow">{sel?.gps ? "Photo location" : selPoint.spot}</div>
               <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "10px 0" }}>
                 <h2 className="h2" style={{ margin: 0 }}>{selPoint.id}</h2><StatusBadge site={sel} />
               </div>
-              <p className="mono muted" style={{ fontSize: ".75rem" }}><Navigation size={11} /> {selPoint.lat.toFixed(5)}, {selPoint.lon.toFixed(5)} (simulated)</p>
+              <p className="mono muted" style={{ fontSize: ".75rem" }}><Navigation size={11} /> {(sel ?? selPoint).lat.toFixed(5)}, {(sel ?? selPoint).lon.toFixed(5)} {sel?.gps ? `(real GPS from the ${sel.gps})` : "(simulated)"}</p>
               {sel ? (
                 <>
                   <p style={{ margin: "6px 0" }}>Score <b>{sel.score}</b> · {sel.reason}</p>

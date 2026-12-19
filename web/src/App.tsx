@@ -1,12 +1,15 @@
 import type React from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, BarChart3, Map as MapIcon, Radar, Satellite } from "lucide-react";
+import { AlertTriangle, BarChart3, Smartphone, Map as MapIcon, Radar, Satellite } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Site, isDemo, useLiveState } from "./api";
+import LinkPhone from "./components/LinkPhone";
 import { Sky } from "./components/ui";
+import { useLink } from "./link";
 import DronePage from "./pages/DronePage";
 import Drones from "./pages/Drones";
 import MapView from "./pages/MapView";
+import ReportPage from "./pages/ReportPage";
 import Reports from "./pages/Reports";
 
 type Tab = "reports" | "map" | "drones";
@@ -25,6 +28,7 @@ function useHash() {
 export default function App() {
   const hash = useHash();
   if (hash.startsWith("#/drone")) return <><Sky /><DronePage /></>;
+  if (hash.startsWith("#/report")) return <ReportPage />;
   return <Dashboard />;
 }
 
@@ -35,6 +39,8 @@ function Dashboard() {
   const [toasts, setToasts] = useState<{ id: number; site: Site }[]>([]);
   const seen = useRef<Map<string, string> | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
+  const [linking, setLinking] = useState(false);
+  const link = useLink();
 
   // new drone photo -> toast (and jump to the survey it belongs to)
   useEffect(() => {
@@ -59,6 +65,7 @@ function Dashboard() {
   useEffect(() => { if (state && state.surveys.survey2.sites.length && !seen.current) setSurvey("survey2"); }, [state]);
 
   const openSite = (id: string) => { setFocus(id); setTab("map"); };
+  const mine = state ? [...state.surveys.survey1.sites, ...state.surveys.survey2.sites].filter((s) => s.annotated_image.startsWith("data:")).length : 0;
 
   return (
     <>
@@ -81,7 +88,7 @@ function Dashboard() {
             <button className={survey === "survey1" ? "on" : ""} onClick={() => setSurvey("survey1")}>Survey 1</button>
             <button className={survey === "survey2" ? "on" : ""} onClick={() => setSurvey("survey2")}>Survey 2</button>
           </div>
-          <div className="live" title={isDemo() ? "Starts with sample results. New photos are analysed by our AI inside your browser and stay on this device." : ""}>{error ? <><AlertTriangle size={14} color="#f59e0b" /> OFFLINE</> : isDemo() ? <><span className="dot" style={{ background: "#e8b96a" }} /> SAMPLE DATA</> : <><span className="dot" /> LIVE</>}</div>
+          <div className="live" title={isDemo() ? "Starts with sample results. New photos are analysed by our AI inside the browser, not on a server." : ""}>{error ? <><AlertTriangle size={14} color="#f59e0b" /> OFFLINE</> : link.status === "linked" ? <><Smartphone size={14} color="#2dd4bf" /> PHONE LINKED</> : isDemo() ? <><span className="dot" style={{ background: "#e8b96a" }} /> {mine ? `SAMPLE + ${mine} NEW` : "SAMPLE DATA"}</> : <><span className="dot" /> LIVE</>}</div>
         </div>
       </nav>
 
@@ -93,13 +100,14 @@ function Dashboard() {
       ) : (
         <AnimatePresence mode="wait">
           <motion.main key={tab} initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.35 }}>
-            {tab === "reports" && <Reports state={state} survey={survey} reload={reload} openSite={openSite} />}
+            {tab === "reports" && <Reports state={state} survey={survey} reload={reload} openSite={openSite} connect={() => setLinking(true)} />}
             {tab === "map" && <MapView state={state} survey={survey} reload={reload} focus={focus} setFocus={setFocus} />}
             {tab === "drones" && <Drones state={state} survey={survey} openSite={openSite} />}
           </motion.main>
         </AnimatePresence>
       )}
 
+      {linking && <LinkPhone onClose={() => setLinking(false)} />}
       <div className="toasts">
         <AnimatePresence>
           {toasts.map(({ id, site }) => (
@@ -108,14 +116,14 @@ function Dashboard() {
               <Satellite size={22} color={site.emergency ? "#fca5a5" : "#2dd4bf"} />
               <div>
                 <div style={{ fontWeight: 700 }}>{site.emergency ? `🚨 Oil sheen at ${site.id}` : `New drone photo · ${site.id}`}</div>
-                <div className="muted" style={{ fontSize: ".85rem" }}>score {site.score} · tap to view on the map</div>
+                <div className="muted" style={{ fontSize: ".85rem" }}>{site.emergency ? "emergency" : `score ${site.score}`} · tap to view on the map</div>
               </div>
             </motion.div>
           ))}
         </AnimatePresence>
       </div>
       <footer className="wrap muted mono" style={{ fontSize: ".7rem", letterSpacing: ".1em", padding: "40px 28px 30px", opacity: .7 }}>
-        MVP · A PHONE ACTS AS THE DRONE · {isDemo() ? "PUBLIC TEST PHOTOS, NOT TAKEN AT AL MIRFA · " : ""}GPS POINTS SIMULATED ALONG AL MIRFA BEACH · AI MODEL {state?.model ?? ""}
+        MVP · A PHONE ACTS AS THE DRONE · {isDemo() ? "SAMPLE SITES USE PUBLIC TEST PHOTOS · " : ""}ROUTE SIMULATED ALONG AL MIRFA BEACH · AI MODEL {state?.model ?? ""}
       </footer>
     </>
   );
