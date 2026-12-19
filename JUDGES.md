@@ -121,7 +121,7 @@ It sends sample photos through the model, then checks the emergency rule, the su
 - **Rules:** `python scripts/check_rules.py` runs both versions on 300 random surveys. The answers are identical.
 - **AI:** on the 20 sample photos, the browser finds the same items as the Python server on 15. On the other 5 it differs by one or two items, because browsers resize photos slightly differently. Every oil result matches.
 
-**Does the phone link really work?** `node scripts/check_phone_link.mjs` tests the public website with two separate browsers, one as the computer and one as the phone. It links them, sends a photo with real GPS, cuts the phone's internet, takes another photo, and checks that it arrives once the signal returns. It needs Google Chrome on Windows, or the `CHROME` variable set to Chrome's location.
+**Does the phone link really work?** `node scripts/check_phone_link.mjs` tests the public website with two separate browsers, one as the computer and one as the phone. It links them, sends a photo with real GPS, cuts the phone's internet, takes another photo, and checks that it arrives once the signal returns. Our team also linked a real phone by QR code on 19 December 2026, and it worked. It needs Google Chrome on Windows, or the `CHROME` variable set to Chrome's location.
 
 **How good is the model?** We trained YOLO11s on 3,411 photos and tested it on photos it never saw.
 
