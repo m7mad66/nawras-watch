@@ -1,6 +1,6 @@
 # Nawras Watch: proof of the working MVP
 
-**Track 2: Community · Al Dhafra · Tatweer Hackathon 2026**
+**Al Dhafra · Tatweer Hackathon 2026**
 
 Nawras Watch finds litter and oil on the beach from drone photos, decides which site is most urgent, and tells a clean-up team where to go first. This page shows what works, how it works, and what is real.
 
@@ -16,7 +16,9 @@ Nawras Watch finds litter and oil on the beach from drone photos, decides which 
 1. Open https://nawras-watch.vercel.app/#/drone and press **Connect**. The key is already filled in.
 2. Press **Oil**, **Beach litter** or **E-waste**, or take your own photo. Then press **Send to Nawras Watch**. The AI model (about 20 MB) loads first, with a progress bar.
 3. Press **See it on the website**. Your site is now on the map, in the numbers and in the to-do list under **Drones & insights**.
-4. Open the site and choose **Send team** or **False alarm**.
+4. Open the site and choose **Send team** or **False alarm**. Then open **Survey report** to see it in a report you can print or save as a PDF.
+
+**With a real phone:** open https://nawras-watch.vercel.app on a computer, press **Connect a phone** and scan the QR code. Photos you take on the phone appear on the computer by themselves.
 
 ---
 
@@ -27,6 +29,10 @@ We built no custom hardware. **A phone plays the drone**: it opens a key-protect
 **A photo is sent from the drone page, and the website reacts.** Both windows were recorded at the same moment, with the real model running. The drone page here is a phone-sized browser window, and the photo is an oil picture from our test set.
 
 ![The drone page sends an oil photo and the website shows the emergency](docs/live_moment.jpg)
+
+**A phone linked to the website, with and without internet.** Left: the website shows an alarm for a photo analysed on the linked device. Right: the same device with no internet. The AI still works, and the photo waits until the link is back.
+
+![Website alarm from a linked phone, and the phone working offline](docs/phone_link.jpg)
 
 **What the model finds.** These are real outputs on photos it never trained on.
 
@@ -57,7 +63,7 @@ flowchart TB
     W -->|"/api/review"| J
 ```
 
-**Two ways to run it.** The diagram shows the full version, where a phone and a laptop share one server. The public website has no server, so the same trained model runs inside the visitor's browser ([`web/src/browserAi.ts`](web/src/browserAi.ts)) with the same rules ([`web/src/rules.ts`](web/src/rules.ts)). There, photos and reviews stay on the visitor's device.
+**Two ways to run it.** The diagram shows the full version, where a phone and a laptop share one server. The public website has no server, so the same trained model runs inside the visitor's browser ([`web/src/browserAi.ts`](web/src/browserAi.ts)) with the same rules ([`web/src/rules.ts`](web/src/rules.ts)). There, photos and reviews stay on the visitor's device, unless a phone is linked by QR code. Then the result goes straight from the phone to that one browser ([`web/src/link.ts`](web/src/link.ts)). The free PeerJS service introduces the two devices.
 
 **How the data is structured.** Each survey is one `sites.json` file. Each site in it looks like this (shortened):
 
@@ -113,6 +119,8 @@ It sends sample photos through the model, then checks the emergency rule, the su
 - **Rules:** `python scripts/check_rules.py` runs both versions on 300 random surveys. The answers are identical.
 - **AI:** on the 20 sample photos, the browser finds the same items as the Python server on 15. On the other 5 it differs by one or two items, because browsers resize photos slightly differently. Every oil result matches.
 
+**Does the phone link really work?** `node scripts/check_phone_link.mjs` tests the public website with two separate browsers, one as the computer and one as the phone. It links them, sends a photo with real GPS, cuts the phone's internet, takes another photo, and checks that it arrives once the signal returns. It needs Google Chrome on Windows, or the `CHROME` variable set to Chrome's location.
+
 **How good is the model?** We trained YOLO11s on 3,411 photos and tested it on photos it never saw.
 
 | Test photos | Number | mAP50 | Precision | Recall |
@@ -132,7 +140,8 @@ mAP50 runs from 0 to 1, and higher is better. The e-waste score is high partly b
 | Idea | Where to see it |
 |---|---|
 | **Ranked by danger, not by amount.** One oil sheen outranks a beach full of paper, and one battery outranks several paper cups. | [`app/scoring.py`](app/scoring.py) |
-| **The AI can run with no server and no signal to one.** Once the page and model are loaded, photos are analysed on the device itself. | [`web/src/browserAi.ts`](web/src/browserAi.ts), [`scripts/export_browser_model.py`](scripts/export_browser_model.py) |
+| **Works on a beach with no signal.** After one visit, the page and the AI are saved on the phone. Photos are analysed there and delivered when the signal returns. | [`web/public/sw.js`](web/public/sw.js), [`web/src/link.ts`](web/src/link.ts) |
+| **The AI runs on the phone, not on a server.** | [`web/src/browserAi.ts`](web/src/browserAi.ts), [`scripts/export_browser_model.py`](scripts/export_browser_model.py) |
 | **Litter and oil in one model.** One photo is checked for seven litter types and oil at the same time. | [`app/detect.py`](app/detect.py), [`notebooks/train_colab_v3.ipynb`](notebooks/train_colab_v3.ipynb) |
 | **From detection to a work order.** Neighbouring dirty sites are grouped into one team trip, and oil stays at the top until a person reviews it. | `actions()` in [`app/insights.py`](app/insights.py) |
 | **Mistakes become training material.** Sites marked as false alarms are listed as photos for the next training run. | `actions()` in [`app/insights.py`](app/insights.py) |
@@ -144,12 +153,15 @@ mAP50 runs from 0 to 1, and higher is better. The e-waste score is high partly b
 |---|---|
 | AI detection, scoring, comparison, action list, PDF reports | **Real.** The code runs on every photo sent. |
 | AI on the public website | **Real.** Our trained model runs in your browser on any photo you give it. |
-| Phone to website on another device | **Real, with the server running** on a computer. On the public website, both pages must be open in the same browser. |
+| Survey report on the public website | **Real.** Made from the current results, including your own photos. |
+| Phone to website on another device | **Real.** On the public website, by QR code. Some strict networks block direct links between devices. With the Python server, through the server. |
+| Working offline | **Real** after one visit with internet. The satellite pictures still need internet. |
 | Model test scores | **Real.** Measured on photos kept out of training. |
-| Sites already on the public website | **Saved results** from our model, marked SAMPLE DATA. The PDF there is a saved sample too. |
+| Sites already on the public website | **Saved results** from our model, marked SAMPLE DATA. |
 | Photos in the demo | **Sample data.** Public test photos, not taken in Al Dhafra. |
 | Survey 1 and Survey 2 in the demo | **Sample data.** They use different photos, so the comparison shows the tool working, not a real clean-up. |
-| GPS positions and drone route | **Simulated.** 15 points traced along Al Mirfa beach on satellite images. |
+| GPS of new photos | **Real** when the photo file contains GPS, as drone photos do, or when you turn on the phone's GPS. |
+| GPS of the sample sites, and the drone route | **Simulated.** 15 points traced along Al Mirfa beach on satellite images. |
 | Drone | **A phone stands in for it.** Falcon 2 and Falcon 3 are planned and marked as simulated. |
 | Telegram alerts | **Built, not connected.** The code is in [`app/alert.py`](app/alert.py), but we haven't sent a real alert yet. It needs a bot token. |
 

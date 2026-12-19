@@ -99,7 +99,7 @@ for name, a, b, cap in SHOTS:
             ch = H - 92; fr[:] = NAVY[::-1]; w = round(W * ch / H); x = (W - w) // 2
             fr[:ch, x:x + w] = cv2.resize(p, (w, ch), interpolation=cv2.INTER_AREA); fr = blend(fr, lay)
         out.write(fr)
-end = card([("nawras-watch.vercel.app", TEAL), ("github.com/m7mad66/nawras-watch", GREY), ("Tatweer Hackathon 2026, Al Dhafra, Track 2: Community", GREY)])
+end = card([("nawras-watch.vercel.app", TEAL), ("github.com/m7mad66/nawras-watch", GREY), ("Tatweer Hackathon 2026, Al Dhafra", GREY)])
 for _ in range(4 * FPS):
     out.write(end)
 out.release()

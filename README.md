@@ -5,9 +5,9 @@
 **An AI drone that watches the coast of Al Dhafra.** A drone photographs the shoreline. Our AI finds litter by type and oil sheens, ranks every site by urgency, and tells clean-up teams where to go first. A second flight then compares each site before and after.
 
 > **Judges: start with [JUDGES.md](JUDGES.md).** It has the proof of the working MVP, the data flow, how to run it, and what is real or simulated.
-**Try it now:** https://nawras-watch.vercel.app/#/drone. Our AI runs inside your browser, with nothing to install.
+**Try it now:** https://nawras-watch.vercel.app/#/drone. Our AI runs inside your browser, with nothing to install. Scan the QR code on https://nawras-watch.vercel.app to use a real phone as the drone.
 
-Built for the **Tatweer Hackathon 2026, Al Dhafra (Track 2: Community)**.
+Built for the **Tatweer Hackathon 2026, Al Dhafra**.
 
 ---
 
@@ -60,7 +60,7 @@ Run 1 scored 0.255 on the same mixed test set. Training notebooks are in `notebo
 
 ## Honest about the prototype
 
-- In the demo, a **phone plays the drone**. The **GPS points are simulated**: 15 sites along Al Mirfa beach, in `data/flight_log.csv`.
+- In the demo, a **phone plays the drone**. The **sample GPS points are simulated**: 15 sites along Al Mirfa beach, in `data/flight_log.csv`. New photos use real GPS when the photo or the phone provides it.
 - Falcon 2 and Falcon 3 on the Drones tab are **planned drones**, marked as simulated.
 - The photos in the demo are **public test photos**, not taken in Al Dhafra. Survey 1 and Survey 2 use different photos, so the comparison shows the tool, not a real clean-up.
 - The detections and test scores come from real runs of the model.
@@ -115,4 +115,4 @@ The model files are in `models/`. The app uses `best_litter_v3_types.pt` (run 3)
 
 - Training data: [TACO](http://tacodataset.org/), AquaTrash, and the Roboflow Universe sets "E-waste detection model" (TRCProject), "beach4" and "Oil Spill detection" (mon), all CC BY 4.0.
 - Satellite imagery: Esri World Imagery (Esri, Maxar, Earthstar Geographics).
-- Built with Ultralytics YOLO, ONNX Runtime Web, FastAPI, React, MapLibre GL and framer-motion.
+- Built with Ultralytics YOLO, ONNX Runtime Web, PeerJS, FastAPI, React, MapLibre GL and framer-motion.
