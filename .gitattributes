@@ -3,3 +3,6 @@
 *.png binary
 *.pt binary
 *.zip binary
+*.mp4 binary
+*.onnx binary
+*.wasm binary

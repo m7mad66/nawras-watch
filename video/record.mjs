@@ -1,6 +1,6 @@
 // Records raw demo footage of Nawras Watch with headless Chrome (no extra installs: Node's built-in WebSocket + Chrome DevTools).
 // Usage: node video/record.mjs <oil_photo.jpg>   (the app must be running on http://127.0.0.1:8000)
-// Output: video/raw/frames/<scene>/ (jpg frames + meta.json); then run: python video/assemble.py
+// Output: video/raw/frames/<scene>/ (jpg frames + meta.json); then run: python video/make_demo.py video/raw/frames demo.mp4
 import { spawn } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -116,6 +116,10 @@ const lap = await launch(9333, 1920, 1080, false);
 const phone = await launch(9334, 390, 844, true);
 console.log("browsers ready");
 
+// optional second argument: which scenes to record, e.g. "02,04" (default: all)
+const want = (n) => !process.argv[3] || process.argv[3].includes(n);
+
+if (want("01")) {
 // 01: Reports tab
 await go(lap, URL0 + "/");
 await start(lap, "01_reports");
@@ -130,7 +134,9 @@ await scrollTo(lap, byText("h2", "Before and after"), 2000); await sleep(1500);
 await scrollTo(lap, byText("h2", "Every site the drone sent"), 2200); await sleep(3500);
 await scrollTo(lap, `document.querySelector('footer') || document.body.lastElementChild`, 3000, 700); await sleep(2500);
 await stop(lap);
+}
 
+if (want("02")) {
 // 02: Live map (fly-in, oil site, send team, follow drone)
 await go(lap, URL0 + "/");
 await start(lap, "02_map");
@@ -143,7 +149,9 @@ await click(lap, `[...document.querySelectorAll('button')].find(b => b.style.rig
 await click(lap, findBtn("Follow drone"), "Follow"); await sleep(9000);
 await click(lap, findBtn("Overview"), "Overview"); await sleep(4500);
 await stop(lap);
+}
 
+if (want("03")) {
 // 03: Drones & insights
 await go(lap, URL0 + "/");
 await click(lap, findBtn("Drones & insights"), "Drones"); await sleep(1000);
@@ -152,7 +160,9 @@ await ev(lap, "scrollTo(0,0)"); await sleep(5500);
 await scrollTo(lap, byText("h2", "What to do, in order"), 2400); await sleep(5000);
 await scrollTo(lap, byText(".eyebrow", "Items by beach zone"), 2600, 500); await sleep(4000);
 await stop(lap);
+}
 
+if (want("04")) {
 // 04: the live moment, both screens at once. Website on the map; phone sends an oil photo.
 await go(lap, URL0 + "/");
 await click(lap, findBtn("Live map"), "Live map"); await sleep(9000);
@@ -179,6 +189,7 @@ await stop(phone);
 await click(lap, `[...document.querySelectorAll('.marker.oil')].pop()`, "new oil site"); await sleep(6000);
 await stop(lap);
 console.log("website showed the toast:", sent);
+}
 
 lap.proc.kill(); phone.proc.kill();
 console.log("done");
